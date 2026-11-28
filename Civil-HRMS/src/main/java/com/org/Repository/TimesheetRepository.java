@@ -18,7 +18,6 @@ import com.org.Entity.User;
 @Repository
 public interface TimesheetRepository extends JpaRepository<Timesheet, Long> {
 
-//	 List<Timesheet> findByUser(User user);
 
 	List<Timesheet> findByUser_emailAndDateBetween(String email, LocalDate start, LocalDate end);
 
@@ -27,7 +26,7 @@ public interface TimesheetRepository extends JpaRepository<Timesheet, Long> {
 	 
 	 List<Timesheet> findByUserAndDate(User user, LocalDate date);
 
-	 Page<Timesheet> findByUser(User user, Pageable pageable);
+	 Page<Timesheet> findByUserAndDateBetween(User user,LocalDate startDate,LocalDate endDate,Pageable pageable);
 	 
 	
 	    Timesheet findTopByUserOrderByDateDesc(User user);
@@ -48,14 +47,17 @@ public interface TimesheetRepository extends JpaRepository<Timesheet, Long> {
  );
 
 
-	    @Query("SELECT t FROM Timesheet t WHERE t.date >= :startDate AND t.date <= :endDate")
-	    List<Timesheet> findByMonthRange(
-	        @Param("startDate") LocalDate startDate, 
-	        @Param("endDate") LocalDate endDate
-	    );
+	    @Query("SELECT t FROM Timesheet t " +
+	    	       "JOIN FETCH t.user u " +
+	    	       "LEFT JOIN FETCH u.company c " +
+	    	       "WHERE t.date >= :startDate AND t.date <= :endDate")
+	    	List<Timesheet> findByMonthRange(
+	    	    @Param("startDate") LocalDate startDate, 
+	    	    @Param("endDate") LocalDate endDate
+	    	);
 
 
-	    Page<Timesheet> findByUserAndDateBetween(User user,LocalDate startDate,LocalDate endDate,Pageable pageable);
-	    
+	    @Query("SELECT t FROM Timesheet t WHERE t.user.user_id = :userId ORDER BY t.id DESC LIMIT 1")
+	    Optional<Timesheet> findLatestTimesheetByUserId(@Param("userId") Long userId);
 	    
 }

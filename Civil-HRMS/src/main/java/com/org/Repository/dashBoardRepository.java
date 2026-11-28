@@ -12,12 +12,14 @@ import com.org.Entity.Timesheet;
 
 public interface dashBoardRepository extends JpaRepository<Timesheet, Long>{
 
-	@Query("SELECT t FROM Timesheet t JOIN FETCH t.user WHERE t.date = :date")
-    List<Timesheet> findByDate(@Param("date") LocalDate date);
+	 @Query("SELECT DISTINCT t FROM Timesheet t " +
+	           "JOIN FETCH t.user u " +
+	           "LEFT JOIN FETCH u.roles " +
+	           "WHERE t.date = :date")
+	    List<Timesheet> findByDate(@Param("date") LocalDate date);
 
-	    // Counts total records matching the 'date' property
-	   int countByDate(LocalDate date);
-
+	    int countByDate(LocalDate date);
+	    
 	    // Explicit custom queries using the 'date' property
 	   @Query("SELECT COUNT(t) FROM Timesheet t WHERE t.date = :date")
 	   int countActiveNow(@Param("date") LocalDate date);

@@ -2,9 +2,9 @@ package com.org.Controller;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Collections;
 import java.util.List;
-import java.util.Set;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.format.annotation.DateTimeFormat;
@@ -15,73 +15,54 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.org.Entity.Timesheet;
-import com.org.Entity.User;
 import com.org.Service.dashBoardService;
 
 @Controller
 @RequestMapping("/dashBoard")
 public class dashBoardController {
 
-	private final dashBoardService dashBoardServ;
+    private final dashBoardService dashBoardServ;
 
-    dashBoardController(dashBoardService dashBoardServ) {
+    public dashBoardController(dashBoardService dashBoardServ) {
         this.dashBoardServ = dashBoardServ;
     }
-	
-    @GetMapping 
+    
+    @GetMapping
     public String dashBoard(
-        @RequestParam(value = "dateSearch", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateSearch, 
+        @RequestParam(value = "dateSearch", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateSearch,
         Model model) {
-        
+
         if (dateSearch == null) {
             dateSearch = LocalDate.now();
         }
-        
-        // 1. Fetch data from services
-        List<Timesheet> activities = dashBoardServ.getAttendanceByDate(dateSearch);
+
+        // 1. Sirf 3 zaroori DB calls (No duplicate queries)
+        List<Timesheet> activities = Optional.ofNullable(dashBoardServ.getAttendanceByDate(dateSearch))
+                                             .orElse(Collections.emptyList());
         int totalUsers = dashBoardServ.getTotalUsersCount();
-        int pendingApprovals = dashBoardServ.getPendingCount(dateSearch);
-        List<User> allEmployees = dashBoardServ.getAllUsers(); 
+        List<String> missingAttendanceNames = Optional.ofNullable(dashBoardServ.getMissingAttendanceNames(dateSearch))
+                                                      .orElse(Collections.emptyList());
 
-        // 2. Extract active IDs into an effectively final Set right away
-        final Set<Long> finalActiveIds = (activities == null) ? new HashSet<>() : 
-            activities.stream()
-                .filter(activity -> activity.getUser() != null)
-                .map(activity -> activity.getUser().getUser_id()) // Ensure getId() returns Long
-                .collect(Collectors.toSet());
+        // 2. Pending Count (Missing Attendance Count) bina extra query ke nikalein
+        int pendingApprovals = missingAttendanceNames.size();
 
-        // 3. Find employees who DID NOT fill attendance at all today
-        List<String> missingAttendanceNames = new ArrayList<>();
-        if (allEmployees != null) {
-            missingAttendanceNames = allEmployees.stream()
-                .filter(emp -> !finalActiveIds.contains(emp.getUser_id()))
-                .map(emp -> emp.getFirstName() + " " + emp.getLastName())
-                .collect(Collectors.toList());
-        }
+        // 3. Missing Attendance + Unapproved Timesheets ko merge karein
+        List<String> totalPendingActionList = new ArrayList<>(missingAttendanceNames);
 
-        // 4. Find employees who filled attendance but status is still null
-        List<String> pendingApprovalNames = new ArrayList<>();
-        if (activities != null) {
-            pendingApprovalNames = activities.stream()
-                .filter(activity -> activity.getStatus() == null && activity.getUser() != null)
-                .map(activity -> activity.getUser().getFirstName() + " " + activity.getUser().getLastName())
-                .collect(Collectors.toList());
-        }
+        List<String> pendingApprovalNames = activities.stream()
+            .filter(activity -> activity.getStatus() == null && activity.getUser() != null)
+            .map(activity -> activity.getUser().getFirstName() + " " + activity.getUser().getLastName())
+            .collect(Collectors.toList());
 
-        // 5. Combine lists cleanly
-        List<String> totalPendingActionList = new ArrayList<>();
-        totalPendingActionList.addAll(missingAttendanceNames);
         totalPendingActionList.addAll(pendingApprovalNames);
 
-        // 6. Bind to UI layout
+        // 4. Populate Spring UI Model
         model.addAttribute("activities", activities);
         model.addAttribute("totalEmployees", totalUsers);
         model.addAttribute("pendingApprovals", pendingApprovals);
         model.addAttribute("currentSearchDate", dateSearch);
-        model.addAttribute("pendingEmployees", totalPendingActionList); 
+        model.addAttribute("pendingEmployees", totalPendingActionList);
 
         return "dash-Board";
     }
-
-
 }

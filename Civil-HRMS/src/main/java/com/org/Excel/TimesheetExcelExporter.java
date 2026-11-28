@@ -114,11 +114,13 @@ public class TimesheetExcelExporter {
             }
             
             createCell(row, 4, dur, bodyStyle);
-            createCell(row, 5, ts.getStatus(), bodyStyle);
+            String status = ts.getStatus() != null ? ts.getStatus() : "";
+            String leaveType = ts.getLeaveType() != null ? " (" + ts.getLeaveType() + ")" : "";
+            createCell(row, 5, status + leaveType, bodyStyle);
             createCell(row,6 , ts.getNightStatus(), bodyStyle);
         }
 
-        int totalAbsent = 0, totalAttended = 0, totalHalfDay = 0, totalFullNight = 0;
+        int totalAbsent = 0, totalAttended = 0, totalHalfDay = 0, totalPaidLeave = 0, totalFullNight = 0;
         int totalHalfNight = 0, totalSunday = 0, totalWorkingSunday = 0, totalHoliday = 0;
 
         // 2. Dynamically calculate Sundays ONLY up to today's date
@@ -160,13 +162,29 @@ public class TimesheetExcelExporter {
             if (statusCell != null) {
                 status = statusCell.getStringCellValue().toUpperCase().trim();
                 
-                switch (status) {
-                    case "PRESENT": case "P": totalAttended++; break;
-                    case "ABSENT":  case "A": totalAbsent++; break;
-                    case "HALF DAY":          totalHalfDay++; break;
-                    case "SUNDAY":            totalSunday++; break;
-                    case "WORKINGSUN":    totalWorkingSunday++; break;
-                    case "HOLIDAY":           totalHoliday++; break;
+                // switch ऐवजी हा dynamic if-else कोड वापरा
+                if (status.equals("PRESENT") || status.equals("P")) {
+                    totalAttended++;
+                } 
+                // १. जर स्टेटसची सुरुवात LEAVE ने होत असेल (उदा. LEAVE (SICK))
+                else if (status.startsWith("LEAVE")) {
+                    totalPaidLeave++; 
+                } 
+                // २. जर स्टेटसची सुरुवात ABSENT ने होत असेल (उदा. ABSENT (UNPAID_ABSENT)) किंवा फक्त A असेल
+                else if (status.startsWith("ABSENT") || status.equals("A")) {
+                    totalAbsent++;
+                } 
+                else if (status.equals("HALF DAY")) {
+                    totalHalfDay++;
+                } 
+                else if (status.equals("SUNDAY")) {
+                    totalSunday++;
+                } 
+                else if (status.equals("WORKINGSUN")) {
+                    totalWorkingSunday++;
+                } 
+                else if (status.equals("HOLIDAY")) {
+                    totalHoliday++;
                 }
             }
             Cell nightCell = dataRow.getCell(6);
@@ -177,10 +195,10 @@ public class TimesheetExcelExporter {
                     case "HALF NIGHT": totalHalfNight++; break;
                 }
             }
-
+            String upperStatus = status != null ? status.toUpperCase() : "";
             // --- NEW: Choose row background style based on status ---
             CellStyle rowStyle = baseBodyStyle;
-            if (status.equals("ABSENT") || status.equals("A")) {
+            if (upperStatus.startsWith("ABSENT") || upperStatus.equals("A")) {
                 rowStyle = absentStyle;
             } else if (status.equals("SUNDAY")) {
                 rowStyle = sundayStyle;
@@ -202,11 +220,11 @@ public class TimesheetExcelExporter {
         int footerStart = rowCount + 2;
 
         // Formula adds only the Sundays passed up to today into total attendance
-        double totalAttendanceDays = totalAttended + sundayCount + (totalFullNight * 1.0) + (totalHalfNight * 0.5) + (totalHalfDay * 0.5) + (totalWorkingSunday * 1.0) + (totalHoliday * 1.0); 
+        double totalAttendanceDays = totalAttended + sundayCount + (totalFullNight * 1.0) + (totalHalfNight * 0.5) + (totalHalfDay * 0.5) + (totalWorkingSunday * 1.0) + (totalHoliday * 1.0) + + totalPaidLeave; 
 
         // 5. Generate Footer Rows
-        String[] footerLabels = {"TOTAL DAYS", "ABSENT", "ATTENDED", "HALF DAY", "FULL NIGHT", "HALF NIGHT", "SUNDAY","WORKING SUNDAY", "HOLIDAY", "TOTAL ATTENDANCE DAYS"};
-        Object[] footerValues = {daysInMonth, totalAbsent, totalAttended, totalHalfDay, totalFullNight, totalHalfNight, sundayCount, totalWorkingSunday, totalHoliday, totalAttendanceDays};
+        String[] footerLabels = {"TOTAL DAYS", "ABSENT", "ATTENDED", "HALF DAY", "PAID LEAVE", "FULL NIGHT", "HALF NIGHT", "SUNDAY","WORKING SUNDAY", "HOLIDAY", "TOTAL ATTENDANCE DAYS"};
+        Object[] footerValues = {daysInMonth, totalAbsent, totalAttended, totalHalfDay,totalPaidLeave, totalFullNight, totalHalfNight, sundayCount, totalWorkingSunday, totalHoliday, totalAttendanceDays};
         
         for (int i = 0; i < footerLabels.length; i++) {
             Row footerRow = sheet.createRow(footerStart + i);

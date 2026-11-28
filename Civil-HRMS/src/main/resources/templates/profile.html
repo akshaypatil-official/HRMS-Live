@@ -13,26 +13,31 @@
 		<div class="logo">CIVIL DECK INFRAPROJECTS PVT LTD</div>
 		<nav>
 			<ul class="nav-links">
-				<li class="dropdown">
-    <a href="javascript:void(0)" class="dropbtn">Timesheet Menu</a>
-    <div class="dropdown-content">
-        <a th:href="@{/timesheets}">Timesheet</a>
-        
-        <!-- Corrected: Removed invalid nested li tag -->
-        <a th:href="@{/dashBoard}" 
-           sec:authorize="hasAnyAuthority('admin', 'manager', 'accountant')">Dashboard</a>
-    </div>
-</li>
+				<li class="dropdown"><a href="javascript:void(0)"
+					class="dropbtn">Timesheet Menu</a>
+					<div class="dropdown-content">
+						<a th:href="@{/timesheets}">Timesheet</a> <a
+							th:href="@{/dashBoard}"
+							sec:authorize="hasAnyAuthority('admin', 'hr', 'accountant')">Dashboard</a>
+					</div></li>
+					<li class="dropdown"><a href="javascript:void(0)"
+					class="dropbtn">Leave</a>
+					<div class="dropdown-content">
+						<a th:href="@{/leave}"
+							sec:authorize="hasAnyAuthority('admin', 'hr')">Leave DashBoard</a>
+						<a th:href="@{/leaveform}">Applied Leave</a>
+					</div></li>
 				<li><a th:href="@{/profile}">My Profile</a></li>
-				<li sec:authorize="hasAnyAuthority('admin', 'manager')">
-    <a th:href="@{/employees}">Employee List</a>
-</li>
-				 <li class="dropdown"><a href="javascript:void(0)"
+				<li sec:authorize="hasAnyAuthority('admin', 'hr')"><a
+					th:href="@{/employees}">Employee List</a></li>
+				<li class="dropdown"><a href="javascript:void(0)"
 					class="dropbtn">Purchase</a>
 					<div class="dropdown-content">
 						<a th:href="@{/purchases}">Purchase</a> <a th:href="@{/challans}">Challans</a>
+						<a th:href="@{/labourRecords}">Labour Entries</a>
 					</div></li>
-				<li><a th:href="@{/labourRecords}">Labour Entries</a></li>
+				<li></li>
+				<li><a th:href="@{/material-ledger}">Materials</a></li>
 				<li><a th:href="@{/logout}">Logout</a></li>
 			</ul>
 		</nav>

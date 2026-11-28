@@ -38,24 +38,14 @@ public class LabourController {
 
     @GetMapping
     public String showForm(Model model, Principal principal) {
-        System.out.println("--- Fetching All Application Labour Data ---");
-        
         java.util.List<Labour> allLabourRecords = labourService.getAllLabours();
-        
-        // Print total count to your IDE terminal for verification
         if (allLabourRecords != null) {
             System.out.println("Total Global Labour Records Found: " + allLabourRecords.size());
         } else {
             System.out.println("Warning: Global Labour dataset returned null.");
         }
-        
-        // 2. Bind the global list to your Thymeleaf layout model
         model.addAttribute("allLabours", allLabourRecords);
-        
-        // 3. Provide an empty blueprint object for your submission form
         model.addAttribute("labour", new Labour());    
-        
-        System.out.println("--------------------------------------------");
         return "Labour_Form";
     }
 
@@ -67,43 +57,31 @@ public class LabourController {
         if (principal == null) {
             return "redirect:/login";
         }
-
         try {
-
             String uploadDir = "uploads/";
-
-            // Create upload folder if it doesn't exist
             File dir = new File(uploadDir);
             if (!dir.exists()) {
                 dir.mkdirs();
             }
-
-            // Upload photo
             if (!photoFile.isEmpty()) {
-
                 String fileName = System.currentTimeMillis() + "_"
                         + photoFile.getOriginalFilename();
 
                 Path path = Paths.get(uploadDir, fileName);
-
                 Files.copy(photoFile.getInputStream(),
                         path,
                         StandardCopyOption.REPLACE_EXISTING);
 
-                // Save image path in database
                 labour.setPhoto("/uploads/" + fileName);
             }
-
-            // Save labour record
             labourService.saveLabourEntry(labour, principal.getName());
-
             return "redirect:/labourRecords?success";
-
         } catch (Exception e) {
             e.printStackTrace();
             return "redirect:/labourRecords?error";
         }
     }
+    
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteRecord(@PathVariable Long id) {
         boolean isDeleted = labourService.deleteById(id);

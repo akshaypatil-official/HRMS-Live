@@ -102,6 +102,32 @@
     
 }
 
+ div.dt-buttons .custom-excel-btn,
+  button.dt-button.custom-excel-btn,
+  .btn-success.custom-excel-btn {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    background-color: #059669 !important;
+    color: #ffffff !important;
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    padding: 8px 16px !important;
+    border-radius: 8px !important;
+    border: none !important;
+    box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2) !important;
+    transition: all 0.2s ease-in-out !important;
+  }
+
+  /* Interactive Hover Animation State */
+  div.dt-buttons .custom-excel-btn:hover,
+  button.dt-button.custom-excel-btn:hover,
+  .btn-success.custom-excel-btn:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+    background-color: #047857 !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.3) !important;
+  } 
+  
  .avatar {
             width: 40px;
             height: 40px;

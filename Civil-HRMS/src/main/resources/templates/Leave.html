@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leave Management</title>
+
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+	rel="stylesheet">
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+	rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/Header-Footer.css}">
+<link rel="stylesheet"
+ href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<!-- DataTables JS -->
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+
+<style>
+:root {
+	--primary: #2457d6;
+	--dark: #17243a;
+	--bg: #f4f7fc;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	background: var(--bg);
+	font-family: Arial, sans-serif;
+	color: var(--dark);
+}
+
+.sidebar {
+	background: var(--dark);
+	min-height: 100vh;
+	padding: 25px 15px;
+	color: white;
+}
+
+.sidebar h4 {
+	font-weight: 700;
+	margin-bottom: 30px;
+}
+
+.sidebar a {
+	display: block;
+	padding: 12px;
+	margin-bottom: 8px;
+	border-radius: 8px;
+	text-decoration: none;
+	color: #cbd5e1;
+}
+
+.sidebar a:hover, .sidebar a.active {
+	background: var(--primary);
+	color: white;
+}
+
+.main-content {
+	padding: 28px;
+}
+
+.header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 25px;
+	gap: 15px;
+}
+
+.header h2 {
+	font-weight: 700;
+}
+
+.panel, .summary-card, .leave-card {
+	background: white;
+	border: none;
+	border-radius: 14px;
+	padding: 20px;
+	box-shadow: 0 3px 15px rgba(0, 0, 0, .04);
+	height: 100%;
+}
+
+.summary-card h6 {
+	color: #64748b;
+	font-size: 13px;
+}
+
+.summary-card h3 {
+	font-weight: 700;
+	margin-top: 12px;
+}
+
+.leave-icon {
+	width: 45px;
+	height: 45px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 12px;
+	font-size: 22px;
+}
+
+.form-control, .form-select {
+	padding: 10px;
+	border-radius: 8px;
+}
+
+.btn-primary {
+	background: var(--primary);
+	border: none;
+}
+
+.btn {
+	border-radius: 8px;
+}
+
+.table th {
+	color: #64748b;
+	font-size: 13px;
+	white-space: nowrap;
+}
+
+.table td {
+	vertical-align: middle;
+	white-space: nowrap;
+}
+
+.balance {
+	color: #15945a;
+	font-weight: 700;
+}
+
+.section-title {
+	font-weight: 700;
+	margin-bottom: 18px;
+}
+
+.nav-link-custom {
+	cursor: pointer;
+}
+
+@media ( max-width :767px) {
+	.sidebar {
+		min-height: auto;
+		padding: 12px;
+	}
+	.sidebar h4 {
+		margin-bottom: 12px;
+	}
+	.sidebar a {
+		display: inline-block;
+		padding: 8px 10px;
+		font-size: 12px;
+	}
+	.main-content {
+		padding: 14px;
+	}
+	.header {
+		display: block;
+	}
+	.header button {
+		margin-top: 12px;
+	}
+	.panel, .leave-card, .summary-card {
+		padding: 15px;
+	}
+}
+</style>
+<style>
+    .transition-hover {
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+    .transition-hover:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.08)!important;
+    }
+    .tracking-wider {
+        letter-spacing: 0.05em;
+    }
+</style>
+</head>
+
+<body>
+	<!-- HEADER -->
+	<header class="navbar">
+		<div class="logo">CIVIL DECK INFRAPROJECTS PVT LTD</div>
+		<nav>
+			<ul class="nav-links">
+				<li class="dropdown"><a href="javascript:void(0)"
+					class="dropbtn">Timesheet Menu</a>
+					<div class="dropdown-content">
+						<a th:href="@{/timesheets}">Timesheet</a> <a
+							th:href="@{/dashBoard}"
+							sec:authorize="hasAnyAuthority('admin', 'hr', 'accountant')">Dashboard</a>
+					</div></li>
+					<li class="dropdown"><a href="javascript:void(0)"
+					class="dropbtn">Leave</a>
+					<div class="dropdown-content">
+						<a th:href="@{/leave}"
+							sec:authorize="hasAnyAuthority('admin', 'hr')">Leave DashBoard</a>
+						<a th:href="@{/leaveform}">Applied Leave</a>
+					</div></li>
+				<li><a th:href="@{/profile}">My Profile</a></li>
+				<li sec:authorize="hasAnyAuthority('admin', 'hr')"><a
+					th:href="@{/employees}">Employee List</a></li>
+				<li class="dropdown"><a href="javascript:void(0)"
+					class="dropbtn">Purchase</a>
+					<div class="dropdown-content">
+						<a th:href="@{/purchases}">Purchase</a> <a th:href="@{/challans}">Challans</a>
+						<a th:href="@{/labourRecords}">Labour Entries</a>
+					</div></li>
+				<li></li>
+				<li><a th:href="@{/material-ledger}">Materials</a></li>
+				<li><a th:href="@{/logout}">Logout</a></li>
+			</ul>
+		</nav>
+	</header>
+
+	<div class="main-content">
+    <!-- DASHBOARD METRICS -->
+    <div id="dashboard" class="mb-5">
+        <div class="row g-4">
+            <!-- Total Employees Card -->
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card h-100 border-0 border-start border-4 border-primary bg-white shadow-sm transition-hover">
+                    <div class="card-body d-flex flex-column justify-content-center p-4">
+                        <div class="text-muted small text-uppercase fw-bold tracking-wider mb-2">Total Employees</div>
+                        <div class="display-6 fw-bold text-primary lh-1" id="totalEmployees" th:text="${employees != null ? employees.size() : 0}">0</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Pending Applications Card -->
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card h-100 border-0 border-start border-4 border-warning bg-white shadow-sm transition-hover">
+                    <div class="card-body d-flex flex-column justify-content-center p-4">
+                        <div class="text-muted small text-uppercase fw-bold tracking-wider mb-2">Pending Requests</div>
+                        <div class="display-6 fw-bold text-warning lh-1" id="pendingCount" th:text="${pendingCount != null ? pendingCount : 0}">0</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Approved Applications Card -->
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card h-100 border-0 border-start border-4 border-success bg-white shadow-sm transition-hover">
+                    <div class="card-body d-flex flex-column justify-content-center p-4">
+                        <div class="text-muted small text-uppercase fw-bold tracking-wider mb-2">Approved Leaves</div>
+                        <div class="display-6 fw-bold text-success lh-1" id="approvedCount" th:text="${approvedCount != null ? approvedCount : 0}">0</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Rejected Applications Card -->
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card h-100 border-0 border-start border-4 border-danger bg-white shadow-sm transition-hover">
+                    <div class="card-body d-flex flex-column justify-content-center p-4">
+                        <div class="text-muted small text-uppercase fw-bold tracking-wider mb-2">Rejected Applications</div>
+                        <div class="display-6 fw-bold text-danger lh-1" id="rejectedCount" th:text="${rejectedCount != null ? rejectedCount : 0}">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="mb-4">
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show border-0 shadow-sm p-3" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+                <span th:text="${successMessage}">Success dynamic message</span>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show border-0 shadow-sm p-3" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                <span th:text="${errorMessage}">Error dynamic message</span>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+
+    <!-- LEAVE BALANCE SETUP PANEL -->
+    <div id="balanceSetup" class="card border-0 shadow-sm bg-white p-4 mb-4">
+        <h5 class="card-title fw-bold text-dark mb-4 d-flex align-items-center">
+            <i class="bi bi-calculator text-primary me-2 fs-4"></i> 
+            Employee Leave Balance Setup
+        </h5>
+        
+        <form th:action="@{/saveLeaveBalance}" th:object="${leaveBalance}" method="post">
+            <div class="row g-4 align-items-end">
+                <!-- Employee Name Dropdown -->
+                <div class="col-12 col-md-6 col-xl-3">
+                    <label class="form-label fw-semibold text-secondary small">Employee Name</label>
+                    <div class="position-relative" id="empDropdownWrapper">
+                        <button type="button" class="form-select text-start bg-light" id="empDropdownBtn" onclick="toggleEmpDropdown()">
+                            Select Employees
+                        </button>
+                        <div id="empDropdownMenu" class="border-0 rounded-3 bg-white shadow p-3 w-100 mt-1" style="display: none; position: absolute; z-index: 1050; max-height: 240px; overflow-y: auto; top: 100%; left: 0;">
+                            <div class="form-check border-bottom pb-2 mb-2">
+                                <input class="form-check-input" type="checkbox" id="selectAllEmp" onchange="toggleAllEmployees(this)">
+                                <label class="form-check-label fw-bold text-dark" for="selectAllEmp" style="cursor: pointer;">
+                                    Select All
+                                </label>
+                            </div>
+                            <div class="form-check mb-2" th:each="emp : ${employees}">
+                                <input class="form-check-input emp-checkbox" type="checkbox" name="user_ids" th:value="${emp.user_id}" th:id="'emp_' + ${emp.user_id}" onchange="updateEmpSelection()">
+                                <label class="form-check-label text-secondary" th:for="'emp_' + ${emp.user_id}" th:text="${emp.firstName + ' ' + emp.lastName}" style="cursor: pointer;">
+                                    John Doe
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Leave Type -->
+                <div class="col-12 col-md-6 col-xl-3">
+                    <label for="balanceType" class="form-label fw-semibold text-secondary small">Leave Type</label>
+                    <select id="balanceType" name="leaveType" class="form-select bg-light" required>
+                        <option value="" disabled selected>Select Leave</option>
+                        <option value="Sick">Sick Leave</option>
+                        <option value="Special">Special Leave</option>
+                        <option value="Comp Off">Comp Off</option>
+                        <option value="Earned">Earned Leave</option>
+                        <option value="Paternity">Paternity Leave</option>
+                    </select>
+                </div>
+
+                <!-- Leave Credited -->
+                <div class="col-12 col-md-6 col-xl-3">
+                    <label for="balanceCredited" class="form-label fw-semibold text-secondary small">Leave Credited</label>
+                    <input type="number" id="balanceCredited" name="leaveCredited" class="form-control bg-light" min="0" step="0.5" value="0" required>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="col-12 col-md-6 col-xl-3">
+                    <button class="btn btn-primary w-100 py-2 fw-semibold shadow-sm" type="submit">
+                        <i class="bi bi-check2-circle me-1"></i> Save Leave Balance
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+<!-- ADMIN APPROVAL -->
+<div id="approvalSection" class="panel mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h5 class="section-title mb-0">
+            <i class="bi bi-person-check"></i>
+            Applied Employee Leave List
+        </h5>
+
+        <select id="statusFilter" class="form-select no-print" style="width:160px" onchange="renderApplications()">
+            <option value="All">All Applications</option>
+            <option value="PENDING">Pending</option>
+            <option value="APPROVED">Approved</option>
+            <option value="REJECTED">Rejected</option>
+        </select>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle" id="adminLeaveTable">
+            <thead class="table-light">
+                <tr>	
+                    <th>Employee Name</th>
+                    <th>Leave Type</th>
+                    <th>From Date</th>
+                    <th>To Date</th>
+                    <th class="text-center">Days</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Approved Date</th>
+                    <th class="text-center" style="width: 220px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Fallback row if no applications exist -->
+                <tr th:if="${#lists.isEmpty(appliedLeaves)}">
+                    <td colspan="8" class="text-center text-muted py-4">No applied leave requests found.</td>
+                </tr>
+                
+                <!-- Dynamic Loop Iterator Context Grid -->
+                <tr th:each="leave : ${appliedLeaves}">
+                    <td class="fw-bold" th:text="${leave.employeeName}">John Doe</td>
+                    <td>
+                        <span class="badge bg-secondary" th:text="${leave.leaveType}">Sick Leave</span>
+                    </td>
+                    <!-- Using Thymeleaf utility for uniform date formatting if needed -->
+                    <td th:text="${leave.startDate}">2026-11-15</td>
+                    <td th:text="${leave.endDate}">2026-11-18</td>
+                    <td class="text-center fw-bold" th:text="${leave.totalDays}">3</td>
+                    <td th:text="${leave.reason}">Medical checkup</td>
+                    <td>
+                        <!-- Status Badges Rendering Logic -->
+                        <span th:if="${leave.status == 'PENDING'}" class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>Pending</span>
+                        <span th:if="${leave.status == 'APPROVED'}" class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Approved</span>
+                        <span th:if="${leave.status == 'REJECTED'}" class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Rejected</span>
+                    </td>
+                    <td th:text="${leave.approvedDate}">Aproved Date</td>
+                    <td class="text-center">
+                        <!-- Only show action controls if status is PENDING -->
+                        <div th:if="${leave.status == 'PENDING'}" class="d-flex gap-2 justify-content-center">
+                            <form th:action="@{/admin/update-status}" method="post" class="m-0">
+                                <input type="hidden" name="leaveId" th:value="${leave.id}">
+                                <input type="hidden" name="action" value="APPROVE">
+                                <button type="submit" class="btn btn-sm btn-success px-3">
+                                    <i class="bi bi-check-lg me-1"></i>Approve
+                                </button>
+                            </form>
+                            <form th:action="@{/admin/update-status}" method="post" class="m-0">
+                                <input type="hidden" name="leaveId" th:value="${leave.id}">
+                                <input type="hidden" name="action" value="REJECT">
+                                <button type="submit" class="btn btn-sm btn-danger px-3">
+                                    <i class="bi bi-ban me-1"></i>Reject
+                                </button>
+                            </form>
+                        </div>
+                       <span th:unless="${leave.status == 'PENDING'}" class="text-muted small fst-italic"> [[${leave.approvedByName != null ? leave.approvedByName : 'System'}]] 
+ 
+</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+</body>
+<script>
+    function toggleEmpDropdown() {
+        const menu = document.getElementById('empDropdownMenu');
+        menu.style.display = (menu.style.display === 'none' || menu.style.display === '') ? 'block' : 'none';
+    }
+
+    function toggleAllEmployees(selectAllBox) {
+        const checkboxes = document.querySelectorAll('.emp-checkbox');
+        checkboxes.forEach(cb => cb.checked = selectAllBox.checked);
+        updateEmpSelection();
+    }
+
+    function updateEmpSelection() {
+        const checkboxes = document.querySelectorAll('.emp-checkbox');
+        const checkedBoxes = document.querySelectorAll('.emp-checkbox:checked');
+        const selectAllBox = document.getElementById('selectAllEmp');
+        const btn = document.getElementById('empDropdownBtn');
+
+        // Sync "Select All" checkbox state
+        selectAllBox.checked = (checkboxes.length > 0 && checkedBoxes.length === checkboxes.length);
+
+        // Update button text
+        if (checkedBoxes.length === 0) {
+            btn.textContent = 'Select Employees';
+        } else if (checkedBoxes.length === checkboxes.length) {
+            btn.textContent = 'All Employees Selected (' + checkedBoxes.length + ')';
+        } else {
+            btn.textContent = checkedBoxes.length + ' Employee(s) Selected';
+        }
+    }
+
+    document.addEventListener('click', function (event) {
+        const wrapper = document.getElementById('empDropdownWrapper');
+        const menu = document.getElementById('empDropdownMenu');
+        if (wrapper && !wrapper.contains(event.target)) {
+            menu.style.display = 'none';
+        }
+    });
+
+    // Validate at least one employee is selected on form submit
+    document.addEventListener('DOMContentLoaded', function () {
+        const wrapper = document.getElementById('empDropdownWrapper');
+        const form = wrapper ? wrapper.closest('form') : null;
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                const checkedCount = document.querySelectorAll('.emp-checkbox:checked').length;
+                if (checkedCount === 0) {
+                    e.preventDefault();
+                    alert('Please select at least one employee.');
+                }
+            });
+        }
+    });
+</script>
+<script>
+    setTimeout(function () {
+        let alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function (alert) {
+            let bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        });
+    }, 4000); // Hides after 4 seconds
+    
+    document.getElementById('adminSearchInput').addEventListener('keyup', function() {
+        const value = this.value.toLowerCase();
+        const rows = document.querySelectorAll('#adminLeaveTable tbody tr');
+        
+        rows.forEach(row => {
+            // Check if fallback message row is visible
+            if(row.cells.length === 1) return; 
+            
+            const name = row.cells[0].textContent.toLowerCase();
+            const type = row.cells[1].textContent.toLowerCase();
+            const reason = row.cells[5].textContent.toLowerCase();
+            
+            if (name.includes(value) || type.includes(value) || reason.includes(value)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+    
+    function renderApplications() {
+
+        var status = $('#statusFilter').val();
+
+        if (status === "All") {
+
+            table.column(6).search('').draw();
+
+        } else {
+
+            table.column(6)
+                 .search('^\\s*' + status + '\\s*$', true, false)
+                 .draw();
+
+        }
+
+    }  
+</script>
+<script>
+var table;
+
+$(document).ready(function () {
+	$.fn.dataTable.ext.errMode = 'none';
+    table = $('#adminLeaveTable').DataTable({
+        paging: true,
+        searching: true,
+        ordering: true,
+        info: true,
+        pageLength: 15,
+        lengthChange: false,
+        responsive: true,
+        autoWidth: false,
+        order: [],
+        dom: 'rtip',
+
+        language: {
+            info: "Showing _START_ to _END_ of _TOTAL_ applications",
+            infoFiltered: "",
+            emptyTable: "No leave applications found",
+            zeroRecords: "No matching records found"
+        }
+    });
+
+    renderApplications();
+
+});
+</script>
+</html>

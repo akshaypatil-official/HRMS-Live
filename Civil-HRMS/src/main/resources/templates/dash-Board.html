@@ -7,211 +7,234 @@
     <title>Dashboard</title>
     <link rel="stylesheet" th:href="@{/css/Header-Footer.css}">
      <link rel="stylesheet" th:href="@{/css/dashBoard.css}">
-   
-   <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
 
-<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<link rel="stylesheet"
+	href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
 
-<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<link rel="stylesheet"
+	href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
-<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+<script
+	src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script
+	src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
 
-<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+<script
+	src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
-<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+<script
+	src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+
+<script
+	src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
 </head>
+
+<style>
+  @keyframes pulse {
+    0% { opacity: 0.6; }
+    50% { opacity: 1; }
+    100% { opacity: 0.6; }
+  }
+</style>
+
 <body>
-<header class="navbar"> 
-    <div class="logo">CIVIL DECK INFRAPROJECTS PVT LTD</div> 
-    <nav> 
-        <ul class="nav-links"> 
-            <!-- Dropdown for Timesheet Options -->
-           <li class="dropdown">
-    <a href="javascript:void(0)" class="dropbtn">Timesheet Menu</a>
-    <div class="dropdown-content">
-        <a th:href="@{/timesheets}">Timesheet</a>
-        
-        <!-- Corrected: Removed invalid nested li tag -->
-        <a th:href="@{/dashBoard}" 
-           sec:authorize="hasAnyAuthority('admin', 'manager', 'accountant')">Dashboard</a>
-    </div>
-</li>
-            <li><a th:href="@{/profile}">My Profile</a></li> 
-            <li sec:authorize="hasAnyAuthority('admin', 'manager')"> 
-                <a th:href="@{/employees}">Employee List</a> 
-            </li> 
-            <li class="dropdown"><a href="javascript:void(0)"
+<header class="navbar">
+		<div class="logo">CIVIL DECK INFRAPROJECTS PVT LTD</div>
+		<nav>
+			<ul class="nav-links">
+				<li class="dropdown"><a href="javascript:void(0)"
+					class="dropbtn">Timesheet Menu</a>
+					<div class="dropdown-content">
+						<a th:href="@{/timesheets}">Timesheet</a> <a
+							th:href="@{/dashBoard}"
+							sec:authorize="hasAnyAuthority('admin', 'hr', 'accountant')">Dashboard</a>
+					</div></li>
+					<li class="dropdown"><a href="javascript:void(0)"
+					class="dropbtn">Leave</a>
+					<div class="dropdown-content">
+						<a th:href="@{/leave}"
+							sec:authorize="hasAnyAuthority('admin', 'hr')">Leave DashBoard</a>
+						<a th:href="@{/leaveform}">Applied Leave</a>
+					</div></li>
+				<li><a th:href="@{/profile}">My Profile</a></li>
+				<li sec:authorize="hasAnyAuthority('admin', 'hr')"><a
+					th:href="@{/employees}">Employee List</a></li>
+				<li class="dropdown"><a href="javascript:void(0)"
 					class="dropbtn">Purchase</a>
 					<div class="dropdown-content">
 						<a th:href="@{/purchases}">Purchase</a> <a th:href="@{/challans}">Challans</a>
+						<a th:href="@{/labourRecords}">Labour Entries</a>
 					</div></li>
-            <li><a th:href="@{/labourRecords}">Labour Entries</a></li>
-            <li><a th:href="@{/material-ledger}">Materials</a></li>  
-            <li><a th:href="@{/logout}">Logout</a></li> 
-        </ul> 
-    </nav> 
-</header>
+				<li></li>
+				<li><a th:href="@{/material-ledger}">Materials</a></li>
+				<li><a th:href="@{/logout}">Logout</a></li>
+			</ul>
+		</nav>
+	</header>
 <div class="dashboard-container">
   
      <!-- Dashboard Header -->
-<div class="mb-3">
-    <h1 style="font-size: 1.5rem; font-weight: 700; color: #212529; margin-bottom: 0.25rem;">My Dashboard</h1>
+<div class="mb-4">
+  <h1 style="font-size: 1.75rem; font-weight: 800; color: #1e293b; letter-spacing: -0.025em; margin-bottom: 0.25rem;">My Dashboard</h1>
 </div>
 
-<!-- Flexbox Container: Forces 3 cards into a single top line -->
-<div style="display: flex; gap: 12px; width: 100%; margin-bottom: 24px; flex-wrap: nowrap;">
+<!-- Flexbox Container: Forces 3 cards into a single line -->
+<div style="display: flex; gap: 16px; width: 100%; margin-bottom: 32px; flex-wrap: nowrap;">
+  
+  <!-- Card 1: Total Employees (Vibrant Ocean Gradient) -->
+  <div class="stat-card" style="flex: 1; min-width: 0; padding: 20px; background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.2), 0 4px 6px -4px rgba(59, 130, 246, 0.2); border: 1px solid rgba(255, 255, 255, 0.15); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 20px 25px -5px rgba(59, 130, 246, 0.35)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 15px -3px rgba(59, 130, 246, 0.2)'">
+    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+      <p class="stat-title" style="font-size: 0.75rem; margin: 0; color: rgba(255, 255, 255, 0.8); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Total Employees</p>
+      <span style="background: rgba(255, 255, 255, 0.2); padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: #ffffff;">All Time</span>
+    </div>
+    <h3 class="stat-value" th:text="${totalEmployees}" style="font-size: 2rem; font-weight: 800; color: #ffffff; margin: 0; line-height: 1;">24</h3>
+  </div>
+
+  <!-- Card 2: Active Now (Vibrant Emerald Gradient) -->
+  <div class="stat-card" style="flex: 1; min-width: 0; padding: 20px; background: linear-gradient(135deg, #10b981 0%, #047857 100%); border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.2), 0 4px 6px -4px rgba(16, 185, 129, 0.2); border: 1px solid rgba(255, 255, 255, 0.15); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 20px 25px -5px rgba(16, 185, 129, 0.35)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 15px -3px rgba(16, 185, 129, 0.2)'">
+    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+      <p class="stat-title" style="font-size: 0.75rem; margin: 0; color: rgba(255, 255, 255, 0.8); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Active Now</p>
+      <span style="background: rgba(255, 255, 255, 0.25); padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; color: #ffffff; animation: pulse 2s infinite;">● Live</span>
+    </div>
+    <h3 class="stat-value" th:text="${#lists.size(activities)}" style="font-size: 2rem; font-weight: 800; color: #ffffff; margin: 0; line-height: 1;">18</h3>
+  </div>
+
+  <!-- Card 3: Pending Approvals (Vibrant Amber/Orange Gradient) -->
+  <div class="stat-card" onclick="openPendingModal()" style="flex: 1; min-width: 0; padding: 20px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(245, 158, 11, 0.2), 0 4px 6px -4px rgba(245, 158, 11, 0.2); border: 1px solid rgba(255, 255, 255, 0.15); cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 20px 25px -5px rgba(245, 158, 11, 0.35)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 15px -3px rgba(245, 158, 11, 0.2)'">
+    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+      <p class="stat-title" style="font-size: 0.75rem; margin: 0; color: rgba(255, 255, 255, 0.9); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Pending Approvals</p>
+      <span style="background: rgba(0, 0, 0, 0.15); padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 600; color: #ffffff;">Action Required</span>
+    </div>
+    <h3 class="stat-value" th:text="${pendingApprovals}" style="font-size: 2rem; font-weight: 800; color: #ffffff; margin: 0; line-height: 1;">5</h3>
+  </div>
+</div>
+
+<!-- Modernized Modal (Deep Dark Overlay + Soft Card Design) -->
+<div id="pendingModal" style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); align-items: center; justify-content: center;">
+  <div style="background-color: #ffffff; padding: 24px; border-radius: 16px; width: 90%; max-width: 420px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); border: 1px solid #e2e8f0; position: relative;">
     
-    <!-- Card 1 -->
-    <div class="stat-card" style="flex: 1; min-width: 0; padding: 12px 16px; margin-bottom: 0; background: #ffffff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #dee2e6;">
-    <p class="stat-title" style="font-size: 0.75rem; margin-bottom: 4px; color: #6c757d; text-transform: uppercase; font-weight: 600;">Total Employees</p>
-    <!-- Thymeleaf binds the controller value here. The number 24 remains as a preview fallback. -->
-    <h3 class="stat-value" th:text="${totalEmployees}" style="font-size: 1.35rem; font-weight: 700; color: #212529; margin: 0;">24</h3>
+    <!-- Close Button -->
+    <span onclick="closePendingModal()" style="position: absolute; right: 20px; top: 16px; font-size: 20px; font-weight: 600; color: #94a3b8; cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color='#475569'" onmouseout="this.style.color='#94a3b8'">&times;</span>
+    
+    <h4 style="margin-top: 0; margin-bottom: 16px; color: #0f172a; font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+      <span style="display:inline-block; width: 8px; height: 8px; background: #f59e0b; border-radius: 50%;"></span> 
+      Pending Attendance Today
+    </h4>
+    
+    <!-- Names Container -->
+    <ul style="list-style: none; padding-left: 0; margin-bottom: 0; max-height: 280px; overflow-y: auto;">
+      <!-- Thymeleaf Loop for names -->
+      <li th:each="name : ${pendingEmployees}" th:text="${name}" style="padding: 10px 14px; border-bottom: 1px solid #f1f5f9; font-size: 0.925rem; color: #334155; font-weight: 500; display: flex; align-items: center; transition: background 0.2s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
+        Employee Name
+      </li>
+      <!-- Default Fallback if empty -->
+      <li th:if="${#lists.isEmpty(pendingEmployees)}" style="padding: 24px 12px; font-size: 0.9rem; color: #64748b; text-align: center; font-style: italic; background: #f8fafc; border-radius: 8px;">
+        🎉 All caught up! No pending timesheets.
+      </li>
+    </ul>
+  </div>
 </div>
 
-    <!-- Card 2 -->
-    <div class="stat-card" style="flex: 1; min-width: 0; padding: 12px 16px; margin-bottom: 0; background: #ffffff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #dee2e6;">
-        <p class="stat-title" style="font-size: 0.75rem; margin-bottom: 4px; color: #6c757d; text-transform: uppercase; font-weight: 600;">Active Now</p>
-        <h3 class="stat-value"  th:text="${#lists.size(activities)}" style="font-size: 1.35rem; font-weight: 700; color: #198754; margin: 0;">18</h3>
+        
+       <!-- Modern Standalone Attendance Container Card -->
+<div class="data-card" style="background: #ffffff; border-radius: 14px; box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04); border: 1px solid #f1f5f9; overflow: hidden; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+    
+    <!-- Table Header Toolbar -->
+    <div class="data-header" style="display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 1.5rem; border-bottom: 1px solid #f1f5f9; background-color: #ffffff; flex-wrap: wrap; gap: 14px;">
+        <!-- Left: Context Title -->
+        <div>
+            <h2 style="font-size: 1.15rem; font-weight: 700; color: #0f172a; margin: 0; letter-spacing: -0.01em;">Recent Activities</h2>
+          
+        </div>
+        
+        <!-- Right: Filter Date Action Box -->
+        <form th:action="@{/dashBoard}" method="get" class="d-inline" style="margin: 0;">
+            <div style="display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 6px 14px; border-radius: 8px; border: 1px solid #e2e8f0; transition: border-color 0.2s;">
+                <label for="dateSearch" style="font-size: 0.825rem; font-weight: 600; color: #475569; margin: 0; white-space: nowrap; cursor: pointer;">Search Date:</label>
+                <input type="date" 
+                       id="dateSearch" 
+                       name="dateSearch" 
+                       th:value="${currentSearchDate}" 
+                       onchange="this.form.submit();" 
+                       style="background: transparent; border: none; font-size: 0.875rem; font-weight: 500; color: #0f172a; outline: none; cursor: pointer; padding: 0;" />
+            </div>
+        </form>
     </div>
 
-    <!-- Card 3 -->
-   <div class="stat-card" 
-     onclick="openPendingModal()"
-     style="flex: 1; min-width: 0; padding: 12px 16px; margin-bottom: 0; background: #ffffff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #dee2e6; cursor: pointer; transition: transform 0.2s;" 
-     onmouseover="this.style.transform='scale(1.02)'" 
-     onmouseout="this.style.transform='scale(1)'">
-    
-    <p class="stat-title" style="font-size: 0.75rem; margin-bottom: 4px; color: #6c757d; text-transform: uppercase; font-weight: 600;">
-        Pending Approvals 💡 <span style="font-size: 0.65rem; text-transform: none; color: #0d6efd;">(Click to view)</span>
-    </p>
-    <h3 class="stat-value" th:text="${pendingApprovals}" style="font-size: 1.35rem; font-weight: 700; color: #ffc107; margin: 0;">5</h3>
-</div>
-
-<!-- The Modal Overlay Background (FIXED: removed inline 'display: flex;') -->
-<div id="pendingModal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4); align-items: center; justify-content: center;">
-    
-    <!-- Modal Content Box -->
-    <div style="background-color: #ffffff; padding: 20px; border-radius: 8px; width: 90%; max-width: 400px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border: 1px solid #dee2e6; position: relative;">
-        
-        <!-- Close Button -->
-        <span onclick="closePendingModal()" style="position: absolute; right: 15px; top: 10px; font-size: 24px; font-weight: bold; color: #6c757d; cursor: pointer;">&times;</span>
-        
-        <h4 style="margin-top: 0; color: #333333; font-size: 1.1rem; border-bottom: 2px solid #ffc107; padding-bottom: 8px;">Pending Attendance Today</h4>
-        
-        <!-- Names Container -->
-        <ul style="list-style: none; padding-left: 0; margin-bottom: 0; max-height: 250px; overflow-y: auto;">
-            <!-- Thymeleaf Loop for names -->
-            <li th:each="name : ${pendingEmployees}" 
-                th:text="${name}" 
-                style="padding: 8px 12px; border-bottom: 1px solid #f8f9fa; font-size: 0.9rem; color: #495057;">
-                Employee Name
-            </li>
-            
-            <!-- Default Fallback if empty -->
-            <li th:if="${#lists.isEmpty(pendingEmployees)}" 
-                style="padding: 12px; font-size: 0.9rem; color: #6c757d; text-align: center; font-style: italic;">
-                No pending timesheets found.
-            </li>
-        </ul>
+    <!-- Desktop View Engine Viewport Interface -->
+    <div class="desktop-view" style="overflow-x: auto; background-color: #ffffff;">
+        <table class="custom-table display" id="myTable" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem;">
+            <thead>
+                <tr style="background: #f8fafc; border-bottom: 1px solid #f1f5f9;">
+                    <th style="padding: 14px 20px; font-weight: 600; color: #475569; font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em; width: 25%;">Employee Name</th>
+                    <th style="padding: 14px 20px; font-weight: 600; color: #475569; font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em;">Date</th>
+                    <th style="padding: 14px 20px; font-weight: 600; color: #475569; font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em;">Time</th>
+                    <th style="padding: 14px 20px; font-weight: 600; color: #475569; font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em;">Location Log</th>
+                    <th style="padding: 14px 20px; font-weight: 600; color: #475569; font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em; width: 12%;">Status</th>
+                    <th style="padding: 14px 20px; font-weight: 600; color: #475569; font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em; text-align: center;">In Photo</th>
+                    <th style="padding: 14px 20px; font-weight: 600; color: #475569; font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em; text-align: center;">Out Photo</th>    
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Thymeleaf Interactive Row Loop -->
+                <tr th:each="activity : ${activities}" style="border-bottom: 1px solid #f1f5f9; transition: background 0.15s ease;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
+                    
+                    <!-- Employee Identifier Display Block -->
+                    <td style="padding: 16px 20px; font-weight: 600; color: #0f172a; white-space: nowrap;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <!-- Dynamically evaluated user fallback initials badge framework -->
+                            <div style="width: 32px; height: 32px; background: #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: #475569; font-weight: 700;" 
+                                 th:text="${activity.user != null ? #strings.substring(activity.user.firstName,0,1) + #strings.substring(activity.user.lastName,0,1) : 'NA'}">
+                                JD
+                            </div>
+                            <span th:text="${activity.user != null ? activity.user.firstName + ' ' + activity.user.lastName : 'N/A'}">John Doe</span>
+                        </div>
+                    </td>
+                    
+                    <!-- Calendar Date Tracking Window -->
+                    <td style="padding: 16px 20px; color: #334155; white-space: nowrap;" th:text="${#temporals.format(activity.date, 'yyyy-MM-dd')}">2026-07-07</td>
+                    
+                    <!-- System Activity Punch Log Window -->
+                    <td style="padding: 16px 20px; color: #0f172a; font-weight: 500; white-space: nowrap;" th:text="|${activity.timeIn} - ${activity.timeOut}|">09:00 AM - 06:00 PM</td>
+                    
+                    <!-- Tracking Point Location Marker -->
+                    <td style="padding: 16px 20px; color: #475569;" th:text="${activity.location}">Mumbai Office</td>
+                    
+                    <!-- Real-Time Evaluation Status Badges -->
+                    <td style="padding: 16px 20px; white-space: nowrap;"> 
+                        <span th:text="${activity.status}" 
+                              th:style="'padding: 6px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; display: inline-block; text-align: center; min-width: 75px; ' + 
+                                        (${activity.status == 'Absent'} ? 'background-color: #fee2e2; color: #ef4444;' : 'background-color: #dcfce7; color: #16a34a;')"> 
+                            Active 
+                        </span> 
+                    </td>
+                    
+                    <!-- Modern Image Preview Interactive Anchor Action Blocks -->
+                    <td style="padding: 16px 20px; text-align: center; vertical-align: middle;">
+                        
+                        <button type="button"
+        class="btn-view-photo"
+        th:data-photo-url="${activity.photo}"
+        onclick="openPhotoModal(this)">
+    View Photo
+</button>
+                    </td>
+                    
+                    <td style="padding: 16px 20px; text-align: center; vertical-align: middle;">
+                        
+                        <button type="button"
+        class="btn-view-photo"
+        th:data-photo-url="${activity.outPhoto}"
+        onclick="openPhotoModal(this)">
+    View Photo
+</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
     </div>
-</div>
-</div>
-
-        
-        <!-- Data Table / Card Container -->
-        <div class="data-card">
-            <div class="data-header" style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; border-bottom: 1px solid #dee2e6; background-color: #ffffff; flex-wrap: wrap; gap: 10px;">
-    <!-- Left: Title -->
-    <h2 style="font-size: 1.1rem; font-weight: 600; color: #495057; margin-bottom: 0;">Recent Activities (Today's Timesheet)</h2>
-    
-    <!-- Right: Date Search Input -->
-  <form th:action="@{/dashBoard}" method="get" class="d-inline">
-    <div style="display: flex; align-items: center; gap: 8px;">
-        <label for="dateSearch">Search Date:</label>
-        
-        <!-- The th:value correctly reads the currentSearchDate sent by the controller -->
-        <input type="date" 
-               id="dateSearch" 
-               name="dateSearch" 
-               th:value="${currentSearchDate}" 
-               onchange="this.form.submit();" />
-    </div>
-</form>
-</div>
-            <!-- 1. Desktop View: Detailed Table -->
-           <div class="desktop-view" style="overflow-x: auto;">
-    <table class="custom-table display" id="myTable">
-        <thead>
-            <tr>
-                <th>Employee Name</th>
-                <th>Date</th>
-                <th>Time</th>
-                <th>Location</th>
-                <th>Status</th>
-                <th>In Photo</th>
-                <th>Out Photo</th>    
-            </tr>
-        </thead>
-        <tbody>
-            <tr th:each="activity : ${activities}">
-                <!-- Employee Name -->
-                <td style="font-weight: 500;"
-                    th:text="${activity.user != null ? activity.user.firstName + ' ' + activity.user.lastName : 'N/A'}">
-                    John Doe
-                </td>
-                
-                <!-- Date -->
-                <td style="white-space: nowrap;"
-                    th:text="${#temporals.format(activity.date, 'yyyy-MM-dd')}">
-                    2026-07-07
-                </td>
-                
-                <!-- Time (In - Out) -->
-                <td style="white-space: nowrap;"
-                    th:text="|${activity.timeIn} - ${activity.timeOut}|">
-                    09:00 AM - 06:00 PM
-                </td>
-                
-                <!-- Location -->
-                <td th:text="${activity.location}">
-                    Mumbai Office
-                </td>
-                
-                <!-- Status -->
-                <td> 
-    <span th:text="${activity.status}" 
-          th:style="'padding: 0.25rem 0.5rem; border-radius: 50px; font-size: 0.75rem; font-weight: 500; ' + 
-                    (${activity.status == 'Absent'} ? 'background-color: #ffebee; color: #c62828;' : 'background-color: #e8f5e9; color: #1b5e20;')"> 
-        Active 
-    </span> 
-</td>
-
-                
-                <!-- In Photo -->
-                <td>
-                    <img th:src="@{${activity.photo}}" style="display: none;" /> 
-                    <button type="button" class="btn-view-photo"
-                            th:data-photo-url="@{${activity.photo}}"
-                            onclick="openPhotoModal(this)">
-                        View Photo
-                    </button>
-                </td>
-                
-                <!-- Out Photo -->
-                <td>
-                    <img th:src="@{${activity.outPhoto}}" style="display: none;" /> 
-                    <button type="button" class="btn-view-photo"
-                            th:data-photo-url="@{${activity.outPhoto}}"
-                            onclick="openPhotoModal(this)">
-                        View Photo
-                    </button>
-                </td>
-            </tr>
-        </tbody>
-    </table>
 </div>
 
            <!-- 2. Mobile View: Responsive Cards -->
@@ -231,43 +254,80 @@
                     
     <!-- In Photo Section -->
    <div style="display: flex; align-items: center; gap: 0.5rem;">
-    <span style="font-size: 0.75rem; color: #6c757d;">In:</span>
-    <button type="button" 
-            class="btn-view-photo" 
-            th:data-photo-url="${activity.photo}" 
+
+    <span style="font-size: 0.75rem; color: #6c757d;">
+        In:
+    </span>
+
+    <button type="button"
+            class="btn-view-photo"
+            th:data-photo-url="${activity.photo}"
             onclick="openPhotoModal(this)"
             style="background: none; border: none; padding: 0; cursor: pointer;">
-        <img th:src="${activity.photo != null ? activity.photo : 'https://placeholder.com'}" alt="In" class="avatar" style="width: 32px; height: 32px; display: block;" />
+
+        <img th:if="${activity.photo != null and !#strings.isEmpty(activity.photo)}"
+             th:src="${activity.photo}"
+             alt="In Photo"
+             loading="lazy"
+             decoding="async"
+             width="32"
+             height="32"
+             class="avatar"
+             style="display: block; object-fit: cover; border-radius: 50%;">
+
+        <span th:unless="${activity.photo != null and !#strings.isEmpty(activity.photo)}"
+              style="font-size: 11px; color: #999;">
+            No Photo
+        </span>
+
     </button>
+
 </div>
 
 <!-- Out Photo Section -->
 <div style="display: flex; align-items: center; gap: 0.5rem;">
-    <span style="font-size: 0.75rem; color: #6c757d;">Out:</span>
-    <button type="button" 
-            class="btn-view-photo" 
-            th:data-photo-url="${activity.outPhoto}" 
+
+    <span style="font-size: 0.75rem; color: #6c757d;">
+        Out:
+    </span>
+
+    <button type="button"
+            class="btn-view-photo"
+            th:data-photo-url="${activity.outPhoto}"
             onclick="openPhotoModal(this)"
             style="background: none; border: none; padding: 0; cursor: pointer;">
-        <img th:src="${activity.outPhoto != null ? activity.outPhoto : 'https://placeholder.com'}" alt="Out" class="avatar" style="width: 32px; height: 32px; display: block;" />
+
+        <img th:if="${activity.outPhoto != null and !#strings.isEmpty(activity.outPhoto)}"
+             th:src="${activity.outPhoto}"
+             alt="Out Photo"
+             loading="lazy"
+             decoding="async"
+             width="32"
+             height="32"
+             class="avatar"
+             style="display: block; object-fit: cover; border-radius: 50%;">
+
+        <span th:unless="${activity.outPhoto != null and !#strings.isEmpty(activity.outPhoto)}"
+              style="font-size: 11px; color: #999;">
+            No Photo
+        </span>
+
     </button>
+
 </div>
 
                 </div>
             </div> 
         </div>
-</div>
 <div id="customPhotoModal" class="custom-modal">
     <div class="custom-modal-content">
         <span class="custom-modal-close" onclick="closePhotoModal()">&times;</span>
         <img id="modalTargetImage" src="" alt="Employee Attendance Preview" />
     </div>
 </div>
-<!-- Bootstrap 5 JavaScript Link -->
-<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
-
 </body>
 <script>
+    // 1. Explicitly attach to window so inline HTML onclick can always see it
     window.openPhotoModal = function(buttonElement) {
         const photoUrl = buttonElement.getAttribute('data-photo-url');
         const modalImage = document.getElementById('modalTargetImage');
@@ -286,6 +346,7 @@
             modalContainer.style.display = "none";
         }
     };
+
     // 3. Handle closing when clicking outside the image box
     window.addEventListener('click', function(event) {
         const modalContainer = document.getElementById('customPhotoModal');
@@ -298,6 +359,7 @@
 </script>
 <script type="text/javascript">
 $(document).ready(function () {
+
     $('#myTable').DataTable({
         pageLength: 15,
         lengthMenu: [5, 10, 25, 50, 100],
@@ -313,7 +375,7 @@ $(document).ready(function () {
                 extend: 'excelHtml5',
                 text: 'Download Excel',
                 title: 'Employee Report',
-                className: 'btn btn-success',
+                className: 'btn btn-success custom-excel-btn',
                 exportOptions: {
                     columns: [0, 1, 2, 3, 4]
                 }

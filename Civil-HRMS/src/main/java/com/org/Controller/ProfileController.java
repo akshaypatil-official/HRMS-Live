@@ -21,8 +21,8 @@ public class ProfileController {
 	        String email = authentication.getName();
 	        User user = userRepository.findByEmail(email);
 	        
-	        model.addAttribute("user", user); // This sends data to HTML
+	        model.addAttribute("user", user); 
 	        System.out.println("user data show"+ user);
-	        return "profile"; // This looks for profile.html
+	        return "profile"; 
 	    }
 	}

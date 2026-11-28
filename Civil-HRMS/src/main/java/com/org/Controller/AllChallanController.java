@@ -45,7 +45,7 @@ public class AllChallanController {
 	        @RequestParam(value = "photoFile2", required = false) MultipartFile photoFile2, 
 	        @RequestParam(value = "photoFile3", required = false) MultipartFile photoFile3, 
 	        Principal principal,
-	        RedirectAttributes redirectAttributes) { // Used to pass error messages to the view
+	        RedirectAttributes redirectAttributes) {
 
 	        if (principal == null) {
 	            return "redirect:/login";
@@ -55,10 +55,7 @@ public class AllChallanController {
 	            challanService.saveChallan(challan, photoFile1, photoFile2, photoFile3, principal.getName());
 	            return "redirect:/challans";
 	        } catch (Exception e) {
-	            // Print the actual error to your IDE console log
 	            e.printStackTrace(); 
-	            
-	            // Pass the error message back to the UI
 	            redirectAttributes.addFlashAttribute("errorMessage", "Error saving challan: " + e.getMessage());
 	            return "redirect:/challans?error"; 
 	        }

@@ -18,4 +18,6 @@ public interface dashBoardService {
 
 	List<User> getAllUsers();
 
+	List<String> getMissingAttendanceNames(LocalDate dateSearch);
+
 }

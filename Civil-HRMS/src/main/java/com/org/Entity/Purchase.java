@@ -2,6 +2,10 @@ package com.org.Entity;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+
+import org.hibernate.annotations.NotFound;
+import org.hibernate.annotations.NotFoundAction;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -48,8 +52,9 @@ public class Purchase {
 	@Column(name = "unit")
 	private String unit;
 	
-	@ManyToOne(fetch = FetchType.LAZY)
+	@ManyToOne
 	@JoinColumn(name = "user_id")
+	@NotFound(action = NotFoundAction.IGNORE)
 	private User user;
 
 	private String remark;

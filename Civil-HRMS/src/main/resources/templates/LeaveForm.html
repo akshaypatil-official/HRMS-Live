@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leave Form</title>
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+	rel="stylesheet">
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+	rel="stylesheet">
+	<!-- Bootstrap 5 CSS -->
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+	rel="stylesheet">
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+	rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/Header-Footer.css}">
+<link rel="stylesheet"
+ href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<!-- DataTables JS -->
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<link rel="stylesheet" th:href="@{/css/Header-Footer.css}">
+<meta th:name="_csrf" th:content="${_csrf.token}"/>
+    <meta th:name="_csrf_header" th:content="${_csrf.headerName}"/>
+</head>
+<style>
+:root {
+	--primary: #2457d6;
+	--dark: #17243a;
+	--bg: #f4f7fc;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	background: var(--bg);
+	font-family: Arial, sans-serif;
+	color: var(--dark);
+}
+
+.sidebar {
+	background: var(--dark);
+	min-height: 100vh;
+	padding: 25px 15px;
+	color: white;
+}
+
+.sidebar h4 {
+	font-weight: 700;
+	margin-bottom: 30px;
+}
+
+.sidebar a {
+	display: block;
+	padding: 12px;
+	margin-bottom: 8px;
+	border-radius: 8px;
+	text-decoration: none;
+	color: #cbd5e1;
+}
+
+.sidebar a:hover, .sidebar a.active {
+	background: var(--primary);
+	color: white;
+}
+
+.main-content {
+	padding: 28px;
+}
+
+.header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 25px;
+	gap: 15px;
+}
+
+.header h2 {
+	font-weight: 700;
+}
+
+.panel, .summary-card, .leave-card {
+	background: white;
+	border: none;
+	border-radius: 14px;
+	padding: 20px;
+	box-shadow: 0 3px 15px rgba(0, 0, 0, .04);
+	height: 100%;
+}
+
+.summary-card h6 {
+	color: #64748b;
+	font-size: 13px;
+}
+
+.summary-card h3 {
+	font-weight: 700;
+	margin-top: 12px;
+}
+
+.leave-icon {
+	width: 45px;
+	height: 45px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 12px;
+	font-size: 22px;
+}
+
+.form-control, .form-select {
+	padding: 10px;
+	border-radius: 8px;
+}
+
+.btn-primary {
+	background: var(--primary);
+	border: none;
+}
+
+.btn {
+	border-radius: 8px;
+}
+
+.table th {
+	color: #64748b;
+	font-size: 13px;
+	white-space: nowrap;
+}
+
+.table td {
+	vertical-align: middle;
+	white-space: nowrap;
+}
+
+.balance {
+	color: #15945a;
+	font-weight: 700;
+}
+
+.section-title {
+	font-weight: 700;
+	margin-bottom: 18px;
+}
+
+.nav-link-custom {
+	cursor: pointer;
+}
+
+@media ( max-width :767px) {
+	.sidebar {
+		min-height: auto;
+		padding: 12px;
+	}
+	.sidebar h4 {
+		margin-bottom: 12px;
+	}
+	.sidebar a {
+		display: inline-block;
+		padding: 8px 10px;
+		font-size: 12px;
+	}
+	.main-content {
+		padding: 14px;
+	}
+	.header {
+		display: block;
+	}
+	.header button {
+		margin-top: 12px;
+	}
+	.panel, .leave-card, .summary-card {
+		padding: 15px;
+	}
+}
+</style>
+
+<body>
+
+<!-- HEADER -->
+	<header class="navbar">
+		<div class="logo">CIVIL DECK INFRAPROJECTS PVT LTD</div>
+		<nav>
+			<ul class="nav-links">
+				<li class="dropdown"><a href="javascript:void(0)"
+					class="dropbtn">Timesheet Menu</a>
+					<div class="dropdown-content">
+						<a th:href="@{/timesheets}">Timesheet</a> <a
+							th:href="@{/dashBoard}"
+							sec:authorize="hasAnyAuthority('admin','accountant', 'hr')">Dashboard</a>
+						
+					</div></li>
+					<li class="dropdown"><a href="javascript:void(0)"
+					class="dropbtn">Leave</a>
+					<div class="dropdown-content">
+						<a th:href="@{/leave}"
+							sec:authorize="hasAnyAuthority('admin', 'hr')">Leave DashBoard</a>
+						<a th:href="@{/leaveform}">Applied Leave</a>
+					</div></li>
+				<li><a th:href="@{/profile}">My Profile</a></li>
+				<li sec:authorize="hasAnyAuthority('admin', 'manager', 'hr')"><a th:href="@{/employees}">Employee List</a></li>
+				<li class="dropdown"><a href="javascript:void(0)"
+					class="dropbtn">Purchase</a>
+					<div class="dropdown-content">
+						<a th:href="@{/purchases}">Purchase</a> <a th:href="@{/challans}">Challans</a>
+						<a th:href="@{/labourRecords}">Labour Entries</a>
+					</div></li>
+			
+				<li><a th:href="@{/material-ledger}">Materials</a></li>
+				<li><a th:href="@{/logout}">Logout</a></li>
+			</ul>
+		</nav>
+	</header>
+	
+	<div class="main-content">
+
+    <!-- 5 PERSONAL LEAVE BALANCE CARDS -->
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-5 g-4 mb-4">
+    <!-- 1. Sick Leave -->
+    <div class="col">
+        <div class="leave-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small fw-semibold">Sick Leave</div>
+                <h3 class="balance mb-0 mt-1" id="sickBalance" th:text="${leaveBalance != null ? leaveBalance.sickLeave : 0}">8</h3>
+                <small class="text-muted">Days Available</small>
+            </div>
+            <div class="leave-icon" style="background: #fee2e2; color: #dc2626;"><i class="bi bi-heart-pulse"></i></div>
+        </div>
+    </div>
+    <!-- 2. Special Leave -->	
+    <div class="col">
+        <div class="leave-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small fw-semibold">Special Leave</div>
+                <h3 class="balance mb-0 mt-1" id="specialBalance" th:text="${leaveBalance != null ? leaveBalance.specialLeave : 0}">4</h3>
+                <small class="text-muted">Days Available</small>
+            </div>
+            <div class="leave-icon" style="background: #f3e8ff; color: #9333ea;"><i class="bi bi-star"></i></div>
+        </div>
+    </div>
+    <!-- 3. Comp Off -->
+    <div class="col">
+        <div class="leave-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small fw-semibold">Comp Off</div>
+                <h3 class="balance mb-0 mt-1" id="compOffBalance" th:text="${leaveBalance != null ? leaveBalance.compOff : 0}">2</h3>
+                <small class="text-muted">Days Available</small>
+            </div>
+            <div class="leave-icon" style="background: #fef3c7; color: #d97706;"><i class="bi bi-clock-history"></i></div>
+        </div>
+    </div>
+    <!-- 4. Earned Leave -->
+    <div class="col">
+        <div class="leave-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small fw-semibold">Earned Leave</div>
+                <h3 class="balance mb-0 mt-1" id="earnedBalance" th:text="${leaveBalance != null ? leaveBalance.earnedLeave : 0}">12</h3>
+                <small class="text-muted">Days Available</small>
+            </div>
+            <div class="leave-icon" style="background: #dcfce7; color: #15945a;"><i class="bi bi-calendar-check"></i></div>
+        </div>
+    </div>
+    <!-- 5. Paternity Leave -->
+    <div class="col">
+        <div class="leave-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small fw-semibold">Paternity Leave</div>
+                <h3 class="balance mb-0 mt-1" id="paternityBalance" th:text="${leaveBalance != null ? leaveBalance.paternityLeave : 0}">5</h3>
+                <small class="text-muted">Days Available</small>
+            </div>
+            <div class="leave-icon" style="background: #dbeafe; color: #2457d6;"><i class="bi bi-person-hearts"></i></div>
+        </div>
+    </div>
+</div>
+	
+<!-- EMPLOYEE APPLY LEAVE -->
+<div id="applyLeave" class="panel mb-4">
+  <!-- Header row with title on the left and search input on the right corner -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="section-title mb-0"><i class="bi bi-send"></i> Employee Applied Leave</h5>
+    
+    <!-- This search input group will show only for users with 'admin' authority -->
+    <div sec:authorize="hasAnyAuthority('admin','hr')" class="input-group" style="max-width: 260px;">
+      <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+      <input type="text" id="leaveSearchInput" class="form-control" placeholder="Search leave...">
+    </div>
+    
+</div>
+
+  <!-- Dynamic Alert Banners for Server Side Feedback -->
+  <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle-fill me-2"></i> <span th:text="${successMessage}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+  <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i> <span th:text="${errorMessage}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+
+  <!-- Form Component -->
+  <form id="leaveForm" th:action="@{/appliedLeave}" method="post">
+    <!-- Spring Security CSRF Token Protection Support (Safe Fallback) -->
+    <input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-3">
+        <label class="form-label">Employee Name</label>
+        <input type="text" id="applyName" name="employeeName" th:value="${loggedInEmployeeName}" class="form-control" readonly required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Leave Type</label>
+        <select id="applyType" name="leaveType" class="form-select" required>
+          <option value="">Select Leave</option>
+          <option value="Sick">Sick Leave</option>
+          <option value="Special">Special Leave</option>
+          <option value="Comp Off">Comp Off</option>
+          <option value="Earned">Earned Leave</option>
+          <option value="Paternity">Paternity Leave</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">From Date</label>
+        <input type="date" id="fromDate" name="fromDate" class="form-control" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">To Date</label>
+        <input type="date" id="toDate" name="toDate" class="form-control" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Total Leave Days</label>
+        <input type="text" id="totalDays" name="totalDays" class="form-control" readonly placeholder="Auto calculate">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Leave Reason</label>
+        <textarea id="leaveReason" name="leaveReason" class="form-control" rows="2" required></textarea>
+      </div>
+      <div class="col-md-3 d-flex align-items-end">
+        <!-- explicit submit mapping -->
+        <button type="submit" id="submitLeaveBtn" class="btn btn-primary w-100">
+          <i class="bi bi-plus-circle"></i> Apply Leave
+        </button>
+      </div>
+    </div>
+
+    <!-- Hidden Fields -->
+    <input type="hidden" id="userId" name="userId" th:value="${loggedInUserId}">
+    <input type="hidden" id="timesheetId" name="timesheetId" th:value="${activeTimesheetId}">
+  </form>
+</div>
+
+<div id="applyLeave" class="panel mb-4"> 
+ <div class="panel-header d-flex justify-content-between align-items-center mb-3"> 
+ <h5 class="section-title mb-0"><i class="bi bi-send"></i> My Leave Applications</h5> 
+ <button id="fetchLeaveData" class="btn btn-primary btn-sm" onclick="window.location.reload();">Refresh Data</button> 
+ </div> 
+  
+  <div class="table-responsive"> 
+        <table class="table table-bordered table-striped" id="leaveTable"> 
+            <thead class="table-dark"> 
+                <tr> 
+                    <th>Employee Name</th> 
+                    <th>Leave Type</th> 
+                    <th>From Date</th> 
+                    <th>To Date</th> 
+                    <th>Days</th> 
+                    <th>Reason</th> 
+                    <th>Status</th> 
+                    <th class="text-center">Action</th> 
+                </tr> 
+            </thead> 
+            <tbody id="leaveTableBody"> 
+                <tr th:each="leave : ${personalLeaves}" th:id="'row-' + ${leave.id}"> 
+                    <td th:text="${loggedInEmployeeName}">Employee Name</td> 
+                    <td th:text="${leave.leaveType}">Leave Type</td> 
+                    <td th:text="${leave.startDate}">From Date</td> 
+                    <td th:text="${leave.endDate}">To Date</td> 
+                    <td th:text="${leave.totalDays}">Days</td> 
+                    <td th:text="${leave.reason}">Reason</td> 
+                    <td> 
+                        <div th:switch="${#strings.toLowerCase(leave.status)}"> 
+                            <span th:case="'approved'" class="badge bg-success text-white" th:text="${leave.status}">Approved</span> 
+                            <span th:case="'pending'" class="badge bg-warning text-dark" th:text="${leave.status}">Pending</span> 
+                            <span th:case="'rejected'" class="badge bg-danger text-white" th:text="${leave.status}">Rejected</span> 
+                            <span th:case="*" class="badge bg-secondary text-white" th:text="${leave.status}">Status</span> 
+                        </div> 
+                    </td> 
+                    <td class="text-center"> 
+    <!-- १. जर सुट्टी PENDING असेल, तर फक्त 'Cancel' बटण दाखवा -->
+    <div th:if="${#strings.toLowerCase(leave.status) == 'pending'}">
+        <button class="btn btn-danger btn-sm delete-btn" th:onclick="|deleteRow(${leave.id})|">Cancel</button> 
+    </div>
+
+    <!-- २. जर सुट्टी APPROVED किंवा REJECTED असेल, तर पूर्ण नाव (First + Last Name) आणि तारीख दाखवा -->
+    <div th:unless="${#strings.toLowerCase(leave.status) == 'pending'}">
+        
+    <!-- 💡 थेट डेटाबेसमधील 'approvedByName' स्ट्रिंग कॉलम दाखवला आहे -->
+    <span class="fw-bold d-block text-capitalize" 
+          th:text="${leave.approvedByName != null ? leave.approvedByName : 'System'}">
+          Admin Full Name
+    </span>
+          
+    <!-- तारीख दाखवण्यासाठी (Format: dd-MM-yyyy) -->
+    <small class="text-muted" 
+           th:if="${leave.approvedDate != null}"
+           th:text="${#temporals.format(leave.approvedDate, 'dd-MM-yyyy')}">16-11-2026</small>
+</div>
+</td>
+                </tr> 
+            </tbody> 
+        </table> 
+    </div> 
+</div>
+
+</div>
+</body>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // 1. DOM Elements निवडणे (तुमच्या HTML आयडीनुसार दुरुस्त केले आहे)
+    const leaveTypeSelect = document.getElementById("applyType"); // 'applyType' आयडी वापरला आहे
+    const fromDateInput = document.getElementById("fromDate");
+    const toDateInput = document.getElementById("toDate");
+    const totalDaysInput = document.getElementById("totalDays"); // जर तुमच्याकडे एकूण दिवसांचे फील्ड असेल तर
+
+    if (!leaveTypeSelect || !fromDateInput || !toDateInput) {
+        console.warn("इनपुट एलिमेंट्स सापडले नाहीत. कृपया आयडी तपासा.");
+        return;
+    }
+
+    // 2. तारखेच्या मर्यादा ठरवणे (Date Boundaries)
+    const todayObj = new Date();
+    const todayString = todayObj.toISOString().split("T")[0]; // अचूक: YYYY-MM-DD (उदा: 2026-11-16)
+    
+    // मागच्या महिन्याची पहिली तारीख (Last Month 1st Date)
+    const lastMonthObj = new Date(todayObj.getFullYear(), todayObj.getMonth() - 1, 1);
+    const minDateString = lastMonthObj.toISOString().split("T")[0]; 
+
+    // पुढच्या २ महिन्यांची शेवटची तारीख (Future 2 Months Max Date)
+    const futureTwoMonthsObj = new Date(todayObj.getFullYear(), todayObj.getMonth() + 3, 0); 
+    const maxFutureDateString = futureTwoMonthsObj.toISOString().split("T")[0]; 
+
+    // 3. रजेच्या प्रकारानुसार कॅलेंडरचे नियम बदलणे
+    function handleLeaveTypeChange() {
+        const selectedLeave = leaveTypeSelect.value; // थेट व्हॅल्यू "Sick Leave" तपासणार
+
+        // रजा बदलल्यास आधी निवडलेल्या तारखा क्लिअर करणे
+        fromDateInput.value = "";
+        toDateInput.value = "";
+        if (totalDaysInput) totalDaysInput.value = "";
+
+        // सर्व सुट्ट्यांसाठी मागचा महिना हीच किमान (min) तारीख असेल
+        fromDateInput.min = minDateString;
+        toDateInput.min = minDateString;
+
+        if (selectedLeave === "Sick") {
+            // Sick Leave: फक्त आजपर्यंतची तारीख (आजच्या पुढच्या सर्व तारखा ब्लॉक होणार)
+            fromDateInput.max = todayString;
+            toDateInput.max = todayString;
+        } else if (selectedLeave === "") {
+            // जर काहीच सिलेक्ट नसेल तर मॅक्स तारीख काढून टाकणे
+            fromDateInput.removeAttribute("max");
+            toDateInput.removeAttribute("max");
+        } else {
+            // Special, Comp Off, Earned, Paternity Leave: पुढचे २ महिने दिसणार
+            fromDateInput.max = maxFutureDateString;
+            toDateInput.max = maxFutureDateString;
+        }
+    }
+
+    // 4. दिवस मोजणे आणि व्हॅलिडेशन (Main Logic)
+    function calculateLeaveDays() {
+        const fromVal = fromDateInput.value;
+        const toVal = toDateInput.value;
+        const selectedLeave = leaveTypeSelect.value;
+
+        // 'To Date' ही 'From Date' च्या आधीची निवडता येऊ नये म्हणून
+        if (fromVal) {
+            toDateInput.min = fromVal;
+        } else {
+            toDateInput.min = minDateString;
+        }
+
+        if (fromVal && toVal) {
+            const fromDate = new Date(fromVal);
+            const toDate = new Date(toVal);
+
+            let isValid = false;
+
+            if (selectedLeave === "Sick") {
+                // Sick Leave: आज किंवा आजच्या आधीची तारीख हवी
+                isValid = (toDate >= fromDate && toDate <= todayObj);
+            } else {
+                // इतर रजा: मागचा महिना ते पुढचे २ महिने या दरम्यान हवी
+                isValid = (toDate >= fromDate && fromDate >= lastMonthObj && toDate <= futureTwoMonthsObj);
+            }
+
+            if (isValid) {
+                const diffTime = toDate - fromDate;
+                const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+                
+                if (totalDaysInput) totalDaysInput.value = diffDays;
+            } else {
+                // नियम मोडल्यास तारीख रिसेट करणे
+                toDateInput.value = "";
+                if (totalDaysInput) totalDaysInput.value = "";
+            }
+        } else {
+            if (totalDaysInput) totalDaysInput.value = "";
+        }
+    }
+
+    // 5. इव्हेंट लिसनर्स लावणे
+    leaveTypeSelect.addEventListener("change", handleLeaveTypeChange);
+    fromDateInput.addEventListener("change", calculateLeaveDays);
+    toDateInput.addEventListener("change", calculateLeaveDays);
+
+    // पेज लोड झाल्यावर सुरुवातीला रन करणे
+    handleLeaveTypeChange();
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+    const leaveForm = document.getElementById("leaveForm");
+    
+    leaveForm.addEventListener("submit", function (event) {
+        console.log("Form submission intercepted successfully!");
+        console.log("Action URI:", leaveForm.getAttribute("action"));
+        console.log("User ID Field Value:", document.getElementById("userId").value);
+        console.log("Timesheet ID Field Value:", document.getElementById("timesheetId").value);
+        
+        // This validation sanity check catches empty values before they crash the controller
+        const uid = document.getElementById("userId").value;
+        const tid = document.getElementById("timesheetId").value;
+        
+        if (!uid || !tid) {
+            console.error("Submission blocked: UI model failed to supply hidden IDs.");
+        }
+    });
+});
+</script>
+<script>
+async function deleteRow(leaveId) { 
+    if (confirm("Are you sure you want to cancel this leave application?")) { 
+        try { 
+            // 1. Extract the CSRF token and header name from the meta tags
+            const csrfToken = document.querySelector("meta[name='_csrf']").getAttribute("content");
+            const csrfHeader = document.querySelector("meta[name='_csrf_header']").getAttribute("content");
+
+            // 2. Attach them directly to the fetch request
+            const response = await fetch(`/leaves/${leaveId}`, { 
+                method: 'DELETE', 
+                headers: { 
+                    'Content-Type': 'application/json',
+                    [csrfHeader]: csrfToken // <-- This validates your request against Spring Security
+                } 
+            }); 
+            
+            const result = await response.json(); 
+            
+            if (response.ok && result.success) { 
+                const row = document.getElementById(`row-${leaveId}`); 
+                if (row) row.remove(); 
+            } else { 
+                alert(result.message || "Failed to cancel the leave request."); 
+                window.location.reload(); 
+            } 
+        } catch (error) { 
+            console.error('Error executing delete request:', error); 
+            alert('Connection failure to the backend server application routing context.'); 
+        } 
+    } 
+}
+</script>
+<!-- <script>
+document.getElementById("leaveSearchInput").addEventListener("keydown", async function(event) {
+    // Execute search exclusively when the Admin hits 'Enter'
+    if (event.key === "Enter") {
+        event.preventDefault();
+        const searchVal = this.value.trim();
+        
+        if(!searchVal) return;
+
+        try {
+            const response = await fetch(`/search-employee-leaves?name=${encodeURIComponent(searchVal)}`);
+            if (!response.ok) {
+                alert("Employee not found.");
+                return;
+            }
+            
+            const resData = await response.json();
+            
+            // 1. DYNAMICALLY RE-POPULATE THE 5 CARDS ON SCREEN
+            document.getElementById("sickBalance").innerText = resData.balances.sickLeave || 0;
+            document.getElementById("specialBalance").innerText = resData.balances.specialLeave || 0;
+            document.getElementById("compOffBalance").innerText = resData.balances.compOff || 0;
+            document.getElementById("earnedBalance").innerText = resData.balances.earnedLeave || 0;
+            document.getElementById("paternityBalance").innerText = resData.balances.paternityLeave || 0;
+
+            // 2. DYNAMICALLY RE-BUILD THE LEAVES TABLE BODY ROWS
+            const tbody = document.getElementById("leaveTableBody");
+            tbody.innerHTML = ""; // Clear existing records safely
+
+            if (resData.leaves.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted">No leave applications found for this employee.</td></tr>`;
+                return;
+            }
+
+            resData.leaves.forEach(leave => {
+                const statusLower = leave.status.toLowerCase();
+                let badgeClass = "bg-secondary text-white";
+                if(statusLower === 'approved') badgeClass = "bg-success text-white";
+                if(statusLower === 'pending') badgeClass = "bg-warning text-dark";
+                if(statusLower === 'rejected') badgeClass = "bg-danger text-white";
+
+                const actionCell = statusLower === 'pending' 
+                    ? `<button class="btn btn-danger btn-sm delete-btn" onclick="deleteRow(${leave.id})">Cancel</button>`
+                    : `<span class="text-muted small">-</span>`;
+
+                const tr = document.createElement("tr");
+                tr.id = `row-${leave.id}`;
+                tr.innerHTML = `
+                    <td>${resData.employeeName}</td>
+                    <td>${leave.leaveType}</td>
+                    <td>${leave.startDate}</td>
+                    <td>${leave.endDate}</td>
+                    <td>${leave.totalDays}</td>
+                    <td>${leave.reason || ''}</td>
+                    <td><span class="badge ${badgeClass}">${leave.status}</span></td>
+                    <td class="text-center">${actionCell}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+        } catch (error) {
+            console.error("Search API error:", error);
+            alert("Error retrieving employee profile data records.");
+        }
+    }
+});
+</script> -->
+<script>
+
+var table;
+
+$(document).ready(function () {
+
+    // 1. Initialize DataTable
+    table = $('#leaveTable').DataTable({
+
+        paging: true,
+        searching: true,
+        ordering: true,
+        info: true,
+
+        pageLength: 10,
+        lengthChange: true,
+
+        responsive: true,
+        autoWidth: false,
+
+        order: [],
+        dom: 'rtip',
+
+        language: {
+            info: "Showing _START_ to _END_ of _TOTAL_ applications",
+            infoEmpty: "Showing 0 to 0 of 0 applications",
+            infoFiltered: "",
+            emptyTable: "No leave applications found",
+            zeroRecords: "No matching records found"
+        }
+
+    });
+
+
+    // 2. HTML Escape Function
+    function escapeHtml(value) {
+
+        return String(value ?? '').replace(/[&<>"']/g, function (char) {
+
+            return {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[char];
+
+        });
+
+    }
+
+
+    // 3. Format Date (yyyy-MM-dd to dd-MM-yyyy)
+    function formatDate(dateValue) {
+
+        if (!dateValue) return '';
+
+        const date = String(dateValue).substring(0, 10);
+        const parts = date.split('-');
+
+        if (parts.length === 3) {
+            return `${parts[2]}-${parts[1]}-${parts[0]}`;
+        }
+
+        return date;
+    }
+
+
+    // 4. Employee Search - Enter Button
+    const searchInput = document.getElementById("leaveSearchInput");
+
+    if (searchInput) {
+
+        searchInput.addEventListener("keydown", async function (event) {
+
+            if (event.key !== "Enter") return;
+
+            event.preventDefault();
+
+            const searchVal = this.value.trim();
+
+            if (!searchVal) return;
+
+            try {
+
+                const response = await fetch(
+                    `/search-employee-leaves?name=${encodeURIComponent(searchVal)}`
+                );
+
+                if (!response.ok) {
+
+                    alert("Employee not found.");
+                    return;
+
+                }
+
+                const resData = await response.json();
+
+
+                // 5. Update Leave Balance Cards
+                document.getElementById("sickBalance").innerText =
+                    resData.balances?.sickLeave ?? 0;
+
+                document.getElementById("specialBalance").innerText =
+                    resData.balances?.specialLeave ?? 0;
+
+                document.getElementById("compOffBalance").innerText =
+                    resData.balances?.compOff ?? 0;
+
+                document.getElementById("earnedBalance").innerText =
+                    resData.balances?.earnedLeave ?? 0;
+
+                document.getElementById("paternityBalance").innerText =
+                    resData.balances?.paternityLeave ?? 0;
+
+
+                // 6. Clear Previous DataTable Records
+                table.clear();
+
+
+                // 7. Prepare New Employee Leave Records
+                const rows = (resData.leaves || []).map(leave => {
+
+                    const statusLower =
+                        (leave.status || '').toLowerCase();
+
+                    let badgeClass = "bg-secondary text-white";
+
+                    if (statusLower === 'approved') {
+                        badgeClass = "bg-success text-white";
+                    }
+
+                    if (statusLower === 'pending') {
+                        badgeClass = "bg-warning text-dark";
+                    }
+
+                    if (statusLower === 'rejected') {
+                        badgeClass = "bg-danger text-white";
+                    }
+
+
+                    // Status Badge
+                    const statusBadge = `
+                        <span class="badge ${badgeClass}">
+                            ${escapeHtml(leave.status)}
+                        </span>
+                    `;
+
+
+                    // 8. Action Column
+                    let actionCell = "";
+
+                    if (statusLower === 'pending') {
+
+                        // Pending: Show Cancel Button
+                        actionCell = `
+                            <button class="btn btn-danger btn-sm delete-btn"
+                                    onclick="deleteRow(${Number(leave.id)})">
+                                Cancel
+                            </button>
+                        `;
+
+                    } else {
+
+                        // Approved / Rejected:
+                        // Show Admin Name and Date
+
+                        const adminName = leave.approvedByName
+                            ? escapeHtml(leave.approvedByName)
+                            : "System";
+
+                        const approvedDate =
+                            formatDate(leave.approvedDate);
+
+                        actionCell = `
+                            <div class="text-center">
+
+                                <span class="fw-bold d-block text-capitalize">
+                                    ${adminName}
+                                </span>
+
+                                <small class="text-muted">
+                                    ${escapeHtml(approvedDate)}
+                                </small>
+
+                            </div>
+                        `;
+
+                    }
+
+
+                    // 9. Return Table Columns
+                    return [
+
+                        escapeHtml(resData.employeeName),
+
+                        escapeHtml(leave.leaveType),
+
+                        escapeHtml(leave.startDate),
+
+                        escapeHtml(leave.endDate),
+
+                        escapeHtml(leave.totalDays),
+
+                        escapeHtml(leave.reason),
+
+                        statusBadge,
+
+                        actionCell
+
+                    ];
+
+                });
+
+
+                // 10. Add New Records to DataTable
+                table.rows.add(rows);
+
+
+                // 11. Update DataTable Count and Pagination
+                table.draw();
+
+                // Go to first page after employee search
+                table.page('first').draw('page');
+
+
+                // 12. No Records Message
+                if (rows.length === 0) {
+
+                    console.log(
+                        "No leave applications found for this employee."
+                    );
+
+                }
+
+            }
+
+            catch (error) {
+
+                console.error("Search API error:", error);
+
+                alert("Error retrieving employee leave records.");
+
+            }
+
+        });
+
+    }
+
+});
+
+
+</script>
+</html>

@@ -41,15 +41,12 @@ public class ChallanServiceImpl implements ChallanService {
 	 @Override
 	 public void saveChallan(Challans challan, MultipartFile photoFile1, MultipartFile photoFile2, MultipartFile photoFile3, String username) {
 	     try {
-	         User user = userRepo.findByEmail(username); // or findByUsername
-	         
+	         User user = userRepo.findByEmail(username); // or findByUsername         
 	         if (user == null) {
 	             throw new RuntimeException("User not found in database");
-	         }
-	         
+	         }	         
 	         // FIX: Call the method on the object instance (lowercase 'challan')
 	         challan.setUser(user); 
-
 	         // 1. Process and save Photo 1 (Challan Photo)
 	         if (photoFile1 != null && !photoFile1.isEmpty()) {
 	             String photo1Path = saveFile(photoFile1, "challan");

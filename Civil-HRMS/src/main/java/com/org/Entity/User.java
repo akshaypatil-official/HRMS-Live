@@ -1,5 +1,6 @@
-package com.org.Entity;
+	package com.org.Entity;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 
@@ -53,7 +54,7 @@ public class User {
 	    joinColumns = @JoinColumn(name = "user_id"),
 	    inverseJoinColumns = @JoinColumn(name = "role_id")
 	)
-	@JsonIgnore // <-- Add this. It safely cuts off the circular loop.
+	@JsonIgnore
 	private Collection<Role> roles;
 	
 	@JsonManagedReference
@@ -70,6 +71,24 @@ public class User {
 	
 	@Column(name = "panCardNo")
 	private String panCardNo;
+	
+	@Column(name = "created_at")
+    private LocalDate createdAt;
+	
+	@OneToMany(mappedBy = "employee", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<LeaveBalance> leaveBalances;
+	
+	@OneToMany(mappedBy = "user", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<Challans> challans; 
+	
+	@PrePersist
+	protected void onCreate() {
+	    if (this.createdAt == null) {
+	        this.createdAt = LocalDate.now(); 
+	    }
+	}
+	
+	
 	 public User() {
 	    }
 	 
@@ -223,4 +242,11 @@ public class User {
 		this.panCardNo = panCardNo;
 	}
 
+	public LocalDate getCreatedAt() {
+        return this.createdAt;
+    }
+
+    public void setCreatedAt(LocalDate createdAt) {
+        this.createdAt = createdAt;
+    }
 }

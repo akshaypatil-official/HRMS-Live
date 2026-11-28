@@ -10,6 +10,7 @@ public enum UserRole {
 	
 	ACCOUNTANT,
 	
-	SUPERVISOR
-
+    SUPERVISOR,
+	
+	HR
 }

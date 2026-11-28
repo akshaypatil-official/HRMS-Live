@@ -3,12 +3,9 @@ package com.org.ServiceImpl;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.YearMonth;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
@@ -42,154 +39,138 @@ public class TimesheetServiceImpl implements TimesheetService{
          if (user == null) { 
              return Page.empty(pageable); 
          } 
-
-         // Auto-create Absent or Sunday records for previous 2 days 
-         LocalDate today = LocalDate.now(); 
-         for (int i = 1; i <= 2; i++) { 
-             LocalDate checkDate = today.minusDays(i); 
-             boolean exists = timesheetRepo.existsByUserAndDate(user, checkDate); 
-             if (!exists) { 
-                 Timesheet absentRecord = new Timesheet(); 
-                 absentRecord.setUser(user); 
-                 absentRecord.setDate(checkDate); 
-
-                 // --- FIXED: SUNDAY AUTO FILL CHECK ---
-                 if (checkDate.getDayOfWeek() == java.time.DayOfWeek.SUNDAY) {
-                     absentRecord.setStatus("Sunday"); 
-                 } else {
-                     absentRecord.setStatus("Absent"); 
-                 }
-                 // -------------------------------------
-
-                 absentRecord.setTimeIn(LocalTime.of(0, 0)); 
-                 absentRecord.setTimeOut(LocalTime.of(0, 0)); 
-                 timesheetRepo.save(absentRecord); 
-             } 
-         } 
-
-         LocalDate startDate = today.minusDays(39); 
+       
+         boolean isHRUser = user.getRoles() != null && user.getRoles().stream()
+                    .anyMatch(role -> "HR".equalsIgnoreCase(role.getName()));
          
-         // CHANGED: Changed .ascending() to .descending()
+         LocalDate today = LocalDate.now(); 
+         
+         // २. बदल: जर युझर HR नसेल (!isHRUser), तरच हा ऑटो-एब्सेंटचा लूप चालू द्या
+         if (!isHRUser) {
+             LocalDate joiningDate = user.getCreatedAt() != null ? user.getCreatedAt() : today; 
+              
+             // CALCULATE DYNAMIC LOOP LIMIT 
+             long daysSinceJoined = java.time.temporal.ChronoUnit.DAYS.between(joiningDate, today); 
+             int maxLookbackDays = (daysSinceJoined <= 2) ? 2 : 10; 
+              
+             // Batch Processing करून डेटाबेस लोड कमी केला
+             List<Timesheet> newAbsentRecords = new ArrayList<>();
+             for (int i = 1; i <= maxLookbackDays; i++) { 
+                 LocalDate checkDate = today.minusDays(i); 
+                  
+                 if (!timesheetRepo.existsByUserAndDate(user, checkDate)) { 
+                     Timesheet absentRecord = new Timesheet(); 
+                     absentRecord.setUser(user); 
+                     absentRecord.setDate(checkDate); 
+                      
+                     if (checkDate.getDayOfWeek() == java.time.DayOfWeek.SUNDAY) { 
+                         absentRecord.setStatus("Sunday"); 
+                     } else { 
+                         absentRecord.setStatus("Absent"); 
+                     } 
+                      
+                     absentRecord.setTimeIn(LocalTime.MIDNIGHT); 
+                     absentRecord.setTimeOut(LocalTime.MIDNIGHT); 
+                     newAbsentRecords.add(absentRecord); 
+                 } 
+             } 
+             if (!newAbsentRecords.isEmpty()) {
+                 timesheetRepo.saveAll(newAbsentRecords); 
+             }
+         } 
+        
+         LocalDate startDate = today.minusDays(39); 
          Pageable sortedByDate = PageRequest.of( 
              pageable.getPageNumber(), 
              pageable.getPageSize(), 
              Sort.by("date").descending() 
          ); 
-
-         return timesheetRepo.findByUserAndDateBetween( 
-             user, 
-             startDate, 
-             today, 
-             sortedByDate 
-         ); 
-     }
-
-
-     @Override
-     @Transactional
-     public void saveTimesheet(Timesheet timesheet, String email) {
-         // 1. Identify the user
-         User user = userRepo.findByEmail(email);
-         if (user == null) {
-             throw new RuntimeException("User not found: " + email);
-         }
-
-         LocalDate today = LocalDate.now();
-
-         // 2. AUTO-ABSENT LOGIC: Only trigger this during Morning Check-In (when no entry exists for today)
-         List<Timesheet> existingRows = timesheetRepo.findByUserAndDate(user, today);
-
-         if (existingRows.isEmpty()) {
-             Timesheet latestEntry = timesheetRepo.findTopByUserOrderByDateDesc(user);
-             
-             if (latestEntry != null) {
-                 LocalDate lastSavedDate = latestEntry.getDate();
-                 long missingDays = ChronoUnit.DAYS.between(lastSavedDate, today);
-
-                 // बदल: १५ ऐवजी > १ केले आहे, जेणेकरून १ ते १५ किंवा त्यापेक्षा जास्त दिवसांच्या गॅपसाठी हे चालेल
-                 if (missingDays > 1) { 
-                	   
-                	    List<Timesheet> absentRecords = new ArrayList<>();
-
-                	    for (int i = 1; i < missingDays; i++) { 
-                	        LocalDate gapDate = lastSavedDate.plusDays(i); 
-                	        Timesheet absentRecord = new Timesheet(); 
-                	        absentRecord.setUser(user); 
-                	        absentRecord.setDate(gapDate); 
-                	        absentRecord.setStatus("Absent"); 
-                	      
-                	        absentRecords.add(absentRecord);
-                	    } 
-                	    
-                	    timesheetRepo.saveAll(absentRecords); 
-                	}
-             }
-         }
-
-         // 3. EVENING LOGIC: Update timeOut if record exists for today
-         if (!existingRows.isEmpty()) {
-             Timesheet existingRecord = existingRows.get(0);
-
-             if (timesheet.getTimeOut() != null) {
-                 existingRecord.setTimeOut(timesheet.getTimeOut());
-                 existingRecord.setOutPhoto(timesheet.getOutPhoto());
-
-                 // --- SHIFT STATUS LOGIC ---
-                 java.time.LocalTime checkout = timesheet.getTimeOut();
-                 java.time.LocalTime deadline3PM = java.time.LocalTime.of(15, 0); // 3:00 PM
-                 java.time.LocalTime nightStart = java.time.LocalTime.of(23, 0);  // 11:00 PM
-                 java.time.LocalTime nightEnd = java.time.LocalTime.of(1, 0);     // 1:00 AM
-
-                 // Check if checkout is between 11:00 PM and 1:00 AM (Half Night)
-                 boolean isHalfNight = checkout.isAfter(nightStart.minusMinutes(1)) || checkout.isBefore(nightEnd.plusMinutes(1));
-                 // Check if checkout is after 1:00 AM but before early morning (Full Night)
-                 boolean isFullNight = checkout.isAfter(nightEnd) && checkout.isBefore(java.time.LocalTime.of(6, 0));
-
-                 if (isHalfNight) {
-                     existingRecord.setNightStatus("half night");
-                 } else if (isFullNight) {
-                     existingRecord.setNightStatus("full night");
-                 } else if (checkout.isBefore(deadline3PM)) {
-                     existingRecord.setStatus("Half Day");
-                 } 
-                 // --------------------------
-             }
-             
-             if (timesheet.getNightTimeOut() != null) {
-                 existingRecord.setNightTimeOut(timesheet.getNightTimeOut());
-                 existingRecord.setNightStatus(timesheet.getNightStatus()); 
-                 existingRecord.setStatus(timesheet.getStatus());           
-             }
-
-             if (timesheet.getNightTimeIn() != null && existingRecord.getNightTimeIn() == null) {
-                 existingRecord.setNightTimeIn(timesheet.getNightTimeIn());
-                 existingRecord.setNightStatus(timesheet.getNightStatus());
-                 existingRecord.setStatus(timesheet.getStatus());
-             }
-             
-             timesheetRepo.save(existingRecord);
-             
-         } else {
-             // 4. MORNING LOGIC: Create the primary entry for today
-             timesheet.setUser(user);
-             timesheet.setDate(today);
-             
-             if ("DayNight".equals(timesheet.getStatus())) {
-                 timesheet.setTimeIn(null);
-                 timesheet.setTimeOut(null);
-             } else {
-                 if (timesheet.getStatus() == null) {
-                     timesheet.setStatus("Present");
-                 }
-                 timesheet.setNightStatus(null);
-                 timesheet.setNightTimeIn(null);
-                 timesheet.setNightTimeOut(null);
-             }
-             
-             timesheetRepo.save(timesheet);
-         }
+          
+         return timesheetRepo.findByUserAndDateBetween(user, startDate, today, sortedByDate); 
      }
      
+     @Override 
+     @Transactional 
+     public void saveTimesheet(Timesheet timesheet, String email) { 
+         User user = userRepo.findByEmail(email); 
+         if (user == null) { 
+             throw new RuntimeException("User not found: " + email); 
+         } 
+         
+         // १. युझर HR आहे की नाही हे फ्लॅगमध्ये चेक करा
+         boolean isHRUser = user.getRoles() != null && user.getRoles().stream()
+                    .anyMatch(role -> "HR".equalsIgnoreCase(role.getName()));
+        
+         // २. जर HR युझर स्वतः हजेरी भरायचा प्रयत्न करत असेल, तर त्याला ब्लॉक करा
+         if (isHRUser) { 
+             throw new RuntimeException("HR रोलसाठी टाईमशीट/अटेंडन्स भरण्याची परवानगी नाही.");
+         }
+        
+         LocalDate today = LocalDate.now(); 
+         List<Timesheet> existingRows = timesheetRepo.findByUserAndDate(user, today); 
+         
+         if (!existingRows.isEmpty()) { 
+             Timesheet existingRecord = existingRows.get(0); 
+              
+             if (timesheet.getTimeOut() != null) { 
+                 existingRecord.setTimeOut(timesheet.getTimeOut()); 
+                 existingRecord.setOutPhoto(timesheet.getOutPhoto()); 
+                  
+                 LocalTime checkout = timesheet.getTimeOut(); 
+                 LocalTime deadline3PM = LocalTime.of(15, 0); 
+                 LocalTime nightStart = LocalTime.of(23, 0); 
+                 LocalTime nightEnd = LocalTime.of(1, 0); 
+                  
+                 boolean isHalfNight = !checkout.isBefore(nightStart) || !checkout.isAfter(nightEnd); 
+                 boolean isFullNight = checkout.isAfter(nightEnd) && checkout.isBefore(LocalTime.of(6, 0)); 
+                  
+                 if (isHalfNight) { 
+                     existingRecord.setNightStatus("half night"); 
+                 } else if (isFullNight) { 
+                     existingRecord.setNightStatus("full night"); 
+                 } else if (checkout.isBefore(deadline3PM)) { 
+                     existingRecord.setStatus("Half Day"); 
+                 } 
+             } 
+              
+             if (timesheet.getNightTimeOut() != null) { 
+                 existingRecord.setNightTimeOut(timesheet.getNightTimeOut()); 
+             } 
+              
+             if (timesheet.getNightTimeIn() != null && existingRecord.getNightTimeIn() == null) { 
+                 existingRecord.setNightTimeIn(timesheet.getNightTimeIn()); 
+             } 
+              
+             if (timesheet.getNightStatus() != null) { 
+                 existingRecord.setNightStatus(timesheet.getNightStatus()); 
+             } 
+             if (timesheet.getStatus() != null) { 
+                 existingRecord.setStatus(timesheet.getStatus()); 
+             } 
+              
+             timesheetRepo.save(existingRecord); 
+              
+         } else { 
+             // ४. MORNING LOGIC (तुमचे मूळ लॉजिक सुरक्षित आहे):
+             timesheet.setUser(user); 
+             timesheet.setDate(today); 
+              
+             if ("DayNight".equals(timesheet.getStatus())) { 
+                 timesheet.setTimeIn(null); 
+                 timesheet.setTimeOut(null); 
+             } else { 
+                 if (timesheet.getStatus() == null) { 
+                     timesheet.setStatus("Present"); 
+                 } 
+                 timesheet.setNightStatus(null); 
+                 timesheet.setNightTimeIn(null); 
+                 timesheet.setNightTimeOut(null); 
+             } 
+             timesheetRepo.save(timesheet); 
+         } 
+     }
+
+
 		@Override
 		public List<Timesheet> findAll() {
 			// TODO Auto-generated method stub
@@ -262,52 +243,60 @@ public class TimesheetServiceImpl implements TimesheetService{
 	        // Clean up the search string: convert multiple spaces into a single space
 	        String cleanedSearchTerm = keyword.trim().replaceAll("\\s+", " ");
 
+	        LocalDate fiftyDaysAgo = LocalDate.now().minusDays(50);
 	        // Execute the native SQL search via the repository
-	        return userRepo.searchUsersWithTimesheets(cleanedSearchTerm);
+	        return userRepo.searchUsersWithTimesheets(cleanedSearchTerm, fiftyDaysAgo);
 	    }
 
 	    
 	    @Override
-		public List<Timesheet> getAllEmployeesTimesheet(YearMonth month) {
-		    LocalDate startDate = month.atDay(1);
-		    LocalDate endDate = month.atEndOfMonth();
-		    
-		    // 1. Fetch all raw daily entries for all employees
-		    List<Timesheet> rawTimesheets = timesheetRepo.findByMonthRange(startDate, endDate);
-		    
-		    // 2. Group the records by Employee ID to prevent duplicate name rows
-		    Map<Object, List<Timesheet>> groupedByUser = rawTimesheets.stream()
-		        .filter(t -> t.getUser() != null)
-		        .collect(Collectors.groupingBy(t -> t.getUser().getEmail()));
-		        
-		    List<Timesheet> consolidatedList = new ArrayList<>();
-		    
-		    // 3. Merge daily records into a single summary Timesheet object per user
-		    for (Entry<Object, List<Timesheet>> entry : groupedByUser.entrySet()) {
-		        List<Timesheet> userRecords = entry.getValue();
-		        
-		        // Take the first record as a baseline container for User and Company details
-		        Timesheet summaryRecord = new Timesheet();
-		        summaryRecord.setUser(userRecords.get(0).getUser());
-		        
-		        // Combine all daily statuses into a single comma-separated string
-		        String combinedStatuses = userRecords.stream()
-		            .map(Timesheet::getStatus)
-		            .filter(Objects::nonNull)
-		            .collect(Collectors.joining(", "));
-		            
-		        // Combine all daily night statuses into a single comma-separated string
-		        String combinedNightStatuses = userRecords.stream()
-		            .map(Timesheet::getNightStatus)
-		            .filter(Objects::nonNull)
-		            .collect(Collectors.joining(", "));
-		            
-		        summaryRecord.setStatus(combinedStatuses);
-		        summaryRecord.setNightStatus(combinedNightStatuses);
-		        
-		        consolidatedList.add(summaryRecord);
-		    }
-		    
-		    return consolidatedList;
-		}
+	    public List<Timesheet> getAllEmployeesTimesheet(YearMonth month) {
+	        LocalDate startDate = month.atDay(1);
+	        LocalDate endDate = month.atEndOfMonth();
+	        
+	        // 1. Fetch all raw records 
+	        // (खात्री करा की तुमच्या Repository मध्ये 'JOIN FETCH' वाली क्वेरी वापरली आहे)
+	        List<Timesheet> rawTimesheets = timesheetRepo.findByMonthRange(startDate, endDate);
+	        
+	        if (rawTimesheets == null || rawTimesheets.isEmpty()) {
+	            return new ArrayList<>();
+	        }
+
+	        // 2. Group records by User Email (Efficent single-pass grouping)
+	        Map<String, List<Timesheet>> groupedByUser = rawTimesheets.stream()
+	            .filter(t -> t.getUser() != null && t.getUser().getEmail() != null)
+	            .collect(Collectors.groupingBy(t -> t.getUser().getEmail()));
+	            
+	        List<Timesheet> consolidatedList = new ArrayList<>(groupedByUser.size());
+	        
+	        // 3. Single-loop merge logic (स्पीड वाढवण्यासाठी StringBuilder चा वापर)
+	        for (List<Timesheet> userRecords : groupedByUser.values()) {
+	            if (userRecords.isEmpty()) continue;
+	            
+	            Timesheet summaryRecord = new Timesheet();
+	            summaryRecord.setUser(userRecords.get(0).getUser());
+	            
+	            StringBuilder statuses = new StringBuilder();
+	            StringBuilder nightStatuses = new StringBuilder();
+	            
+	            // एकच साधा लूप संपूर्ण महिन्याचा डेटा एकत्र करण्यासाठी (खूप फास्ट चालतो)
+	            for (Timesheet record : userRecords) {
+	                if (record.getStatus() != null) {
+	                    if (statuses.length() > 0) statuses.append(", ");
+	                    statuses.append(record.getStatus());
+	                }
+	                if (record.getNightStatus() != null) {
+	                    if (nightStatuses.length() > 0) nightStatuses.append(", ");
+	                    nightStatuses.append(record.getNightStatus());
+	                }
+	            }
+	            
+	            summaryRecord.setStatus(statuses.toString());
+	            summaryRecord.setNightStatus(nightStatuses.toString());
+	            
+	            consolidatedList.add(summaryRecord);
+	        }
+	        
+	        return consolidatedList;
+	    }
 }

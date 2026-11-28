@@ -31,24 +31,18 @@ public class EmployeeController {
         this.empRepository = empRepository;
     }
 	
-
 	@GetMapping
     public String showEmployeeList(Model model, @RequestParam(value = "keyword", required = false) String keyword) {
         
         List<User> listEmployees;
 
         if (keyword != null && !keyword.isEmpty()) {
-            // Search logic (requires a custom method in your Repository)
             listEmployees = empRepository.findByFirstNameContainingIgnoreCase(keyword);
         } else {
-            // Fetch all employees from the database
             listEmployees = empRepository.findAll();
         }
-
-        // Send the list to the HTML page
         model.addAttribute("listEmployees", listEmployees);
         model.addAttribute("keyword", keyword);
-        System.out.print("employee list"+ listEmployees);
         return "employeelist"; 
     }
 	
@@ -60,26 +54,8 @@ public class EmployeeController {
 	        return "edit-employee"; 
 	    }
 
-	    // 3. Process the Edit Form Submission
 	 @PostMapping("/update/{id}")
-	 public String updateEmployee(@PathVariable("id") Long user_id, @ModelAttribute("user") User user) {
-	     // Print incoming Path Variable
-	     System.out.println("Updating User ID: " + user_id);
-	     
-	     // Print incoming Model Attribute data
-	     System.out.println("Incoming User Details:");
-	     System.out.println("First Name: " + user.getFirstName());
-	     System.out.println("Last Name: " + user.getLastName());
-	     System.out.println("Email: " + user.getEmail());
-	     System.out.println("Phone: " + user.getPhoneNo());
-	     System.out.println("Designation: " + user.getDesignation());
-	     System.out.println("DOB: " + user.getDob());
-	     System.out.println("DOJ: " + user.getDoj());
-	     System.out.println("Aadhar: " + user.getAadharNO());
-	     System.out.println("Address: " + user.getAddress());
-	     System.out.println("PAN: " + user.getPanCardNo());
-	     System.out.println("Gender: " + user.getGender());
-
+	 public String updateEmployee(@PathVariable("id") Long user_id, @ModelAttribute("user") User user) {	  
 	     employeeService.updateEmployee(user_id, user);
 	     return "redirect:/employees"; 
 	 }

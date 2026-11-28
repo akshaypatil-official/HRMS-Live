@@ -4,11 +4,13 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 import com.org.Entity.Company;
 import com.org.Repository.CompanyRepository;
 
 @SpringBootApplication
+@EnableScheduling
 public class CivilHrmsApplication {
 
 	public static void main(String[] args) {
@@ -18,7 +20,7 @@ public class CivilHrmsApplication {
 	@Bean
 	public CommandLineRunner initData(CompanyRepository companyRepo) {
 	    return args -> {
-	        // Fixed typo: Changed "Infraprojects" to "Imfraprojects" to match the constructor
+	       
 	        if (!companyRepo.existsByName("Civil Deck Infraprojects Pvt Ltd")) {
 	            companyRepo.save(new Company("Civil Deck Infraprojects Pvt Ltd"));
 	        }

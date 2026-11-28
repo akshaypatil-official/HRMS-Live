@@ -42,14 +42,11 @@ public class PurchaseController {
 	    
 	@GetMapping
 	public String listPurchases(Model model) {
-	    // 1. Fetch your list data
 	    List<Purchase> allPurchases = purchaseService.getAllPurchases();
 	    model.addAttribute("purchases", allPurchases);
-	    
-	    // 2. FIX: Add this line so the form binding doesn't crash
 	    model.addAttribute("purchase", new Purchase()); 
 	    
-	    return "Purchase"; // Replace with your exact template file name
+	    return "Purchase"; 
 	}
 	    
 	    
@@ -71,28 +68,21 @@ public class PurchaseController {
 	        if (!dir.exists()) { 
 	            dir.mkdirs(); 
 	        } 
-
-	        // Handle first photo
 	        if (!photoFile1.isEmpty()) { 
 	            String fileName1 = System.currentTimeMillis() + "_1_" + photoFile1.getOriginalFilename(); 
 	            Path path1 = Paths.get(uploadDir, fileName1); 
 	            Files.copy(photoFile1.getInputStream(), path1, StandardCopyOption.REPLACE_EXISTING); 
-	            // FIXED: Saves the exact file path to the database instead of just "uploads/"
+	            
 	            purchase.setInvicePhoto("/uploads/" + fileName1);
 	        } 
-
-	        // Handle second photo
 	        if (!photoFile2.isEmpty()) { 
 	            String fileName2 = System.currentTimeMillis() + "_2_" + photoFile2.getOriginalFilename(); 
 	            Path path2 = Paths.get(uploadDir, fileName2); 
 	            Files.copy(photoFile2.getInputStream(), path2, StandardCopyOption.REPLACE_EXISTING); 
-	            // FIXED: Saves the exact file path to the database instead of just "uploads/"
 	            purchase.setMaterialPhoto("/uploads/" + fileName2);
 	        } 
-
 	        purchaseService.savePurchase(purchase, principal.getName()); 
-	        return "redirect:/purchases?success"; 
-	        
+	        return "redirect:/purchases?success";         
 	    } catch (Exception e) { 
 	        e.printStackTrace(); 
 	        return "redirect:/purchases?error=db_error"; 
@@ -105,7 +95,7 @@ public class PurchaseController {
 	        response.setContentType("application/octet-stream");
 	        response.setHeader("Content-Disposition", "attachment; filename=MaterialList.xlsx");
 	        
-	        List<Purchase> listPurchases = purchaseService.findAll(); // Get your data
+	        List<Purchase> listPurchases = purchaseService.findAll(); 
 	        MaterialExcelExporter exporter = new MaterialExcelExporter(listPurchases);
 	        exporter.export(response);
 	    }

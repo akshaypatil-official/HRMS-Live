@@ -3,6 +3,7 @@ package com.org.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.context.annotation.Lazy;
@@ -151,15 +152,37 @@ public class UserServiceImpl implements UserService {
     }
 
 	@Override
-	public List<String> getAllActiveUsernames() {
-		
-		return null;
-	}
-
-	@Override
 	public String getCompanyName(Long user_Id) {
 	    // Fetches the company name via table join using the user's ID
 	    return userRepository.findCompanyNameByUser_Id(user_Id); 
 	}
-	
+
+	@Override
+	public List<User> findAll() {
+	    return userRepository.findAll();
+	}
+
+	@Override
+	public Optional<User> findByFirstNameOrLastName(String name) {
+	    if (name == null || name.trim().isEmpty()) {
+	        return Optional.empty();
+	    }
+	    // दोन शब्दांमधील जास्त स्पेस काढून टाकण्यासाठी (उदा. "Rahul   Patil" -> "Rahul Patil")
+	    String cleanName = name.trim().replaceAll("\\s+", " ");
+	    
+	    List<User> users = userRepository.findByFirstNameOrLastName(cleanName);
+	    return users.isEmpty() ? Optional.empty() : Optional.of(users.get(0));
+	}
+
+	@Override
+	public User findByEmail(String email) {
+	 
+	    return userRepository.findByEmail(email); 
+	}
+
+	@Override
+	public List<User> getAllActiveUsers() {
+		return userRepository.findAll();
+	}
+
 }	

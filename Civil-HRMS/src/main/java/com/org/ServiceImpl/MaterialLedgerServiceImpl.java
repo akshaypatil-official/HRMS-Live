@@ -26,7 +26,6 @@ public class MaterialLedgerServiceImpl implements MaterialLedgerService{
     private final ProjectSiteRepository siteRepository;
     private final MaterialSkuRepository skuRepository;
 
-    @Autowired
     public MaterialLedgerServiceImpl(MaterialTransactionRepository txRepository,
                                     ProjectSiteRepository siteRepository,
                                     MaterialSkuRepository skuRepository) {

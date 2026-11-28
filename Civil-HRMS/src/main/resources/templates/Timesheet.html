@@ -2,46 +2,53 @@
 <html xmlns:th="http://thymeleaf.org"
 	xmlns:sec="http://thymeleaf.org/extras/spring-security">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Timesheet Management</title>
-<link href="https://googleapis.com" rel="stylesheet">
-<link rel="stylesheet" th:href="@{/css/timesheet.css}">
-<link rel="stylesheet" th:href="@{/css/Header-Footer.css}">
-<script th:src="@{/js/timesheet.js}"></script>
-<script src="https://googleapis.com"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timesheet Management</title>
+    <!-- Hatayein unhe jo sirf googleapis.com par point kar rahe the -->
+    <link rel="stylesheet" th:href="@{/css/timesheet.css}">
+    <link rel="stylesheet" th:href="@{/css/Header-Footer.css}">
+    <script th:src="@{/js/timesheet.js}"></script>
+
+    <!-- jQuery and DataTables Core JS Libraries (Sahi CDNs use karein) -->
+    <script src="https://jquery.com"></script>
+    <link rel="stylesheet" href="https://datatables.net">
+    <script src="https://datatables.net"></script>
 </head>
 <body>
 	<header class="navbar">
 		<div class="logo">CIVIL DECK INFRAPROJECTS PVT LTD</div>
 		<nav>
 			<ul class="nav-links">
-				 <li class="dropdown">
-    <a href="javascript:void(0)" class="dropbtn">Timesheet Menu</a>
-    <div class="dropdown-content">
-        <a th:href="@{/timesheets}">Timesheet</a>
-        
-        <!-- Corrected: Removed invalid nested li tag -->
-        <a th:href="@{/dashBoard}" 
-           sec:authorize="hasAnyAuthority('admin', 'manager', 'accountant')">Dashboard</a>
-    </div>
-</li>
+				<li class="dropdown"><a href="javascript:void(0)"
+					class="dropbtn">Timesheet Menu</a>
+					<div class="dropdown-content">
+						<a th:href="@{/timesheets}">Timesheet</a> <a
+							th:href="@{/dashBoard}"
+							sec:authorize="hasAnyAuthority('admin', 'hr', 'accountant')">Dashboard</a>
+					</div></li>
+					<li class="dropdown"><a href="javascript:void(0)"
+					class="dropbtn">Leave</a>
+					<div class="dropdown-content">
+						<a th:href="@{/leave}"
+							sec:authorize="hasAnyAuthority('admin', 'hr')">Leave DashBoard</a>
+						<a th:href="@{/leaveform}">Applied Leave</a>
+					</div></li>
 				<li><a th:href="@{/profile}">My Profile</a></li>
-				<li sec:authorize="hasAnyAuthority('admin', 'manager')">
-					<a th:href="@{/employees}">Employee List</a>
-				</li>
-				 <li class="dropdown"><a href="javascript:void(0)"
+				<li sec:authorize="hasAnyAuthority('admin', 'hr')"><a
+					th:href="@{/employees}">Employee List</a></li>
+				<li class="dropdown"><a href="javascript:void(0)"
 					class="dropbtn">Purchase</a>
 					<div class="dropdown-content">
 						<a th:href="@{/purchases}">Purchase</a> <a th:href="@{/challans}">Challans</a>
+						<a th:href="@{/labourRecords}">Labour Entries</a>
 					</div></li>
-				<li><a th:href="@{/labourRecords}">Labour Entries</a></li>
-				<li><a th:href="@{/material-ledger}">Materials</a></li> 
+				<li></li>
+				<li><a th:href="@{/material-ledger}">Materials</a></li>
 				<li><a th:href="@{/logout}">Logout</a></li>
 			</ul>
 		</nav>
 	</header>
-
 	<div class="main-container">
 		<!-- LEFT: FORM -->
 		<aside class="form-section">
@@ -61,10 +68,20 @@
 					<option value="Absent">Absent</option>
 					<option value="Holiday">Holiday</option>
 					<option value="WorkingSun">Working Sunday</option>
-					<option value="Sunday">Sunday</option>
+					<option value="Sunday">Sunday</option>		
+					<!-- <option value="Leave">Leave</option>			 -->
 				</select> <input type="hidden" id="nightStatusInput"
 					th:field="*{nightStatus}">
 
+<!-- <div id="leaveTypeContainer" style="display: none; margin-top: 10px;">
+    <label for="leaveTypeSelect">Select Leave Type:</label>
+    <select id="leaveTypeSelect" class="form-control" th:field="*{leaveType}">
+        <option value="">-- Choose Leave Type --</option>
+        <option value="Sick">Sick Leave</option>
+        <option value="Earned">Paid Leave</option>
+        <option value="Comp Off">Comp Off</option>
+    </select>
+</div> -->
 				<!-- Morning / Day Shift Section (Added id="morningTimeGroup") -->
 				<div id="morningTimeGroup" class="time-btn-group">
 					<div class="time-col">
@@ -158,10 +175,11 @@
 				</div>
 
 				<!-- Hidden input to store Base64 Image Data for Thymeleaf -->
-				<input type="hidden" id="photoData" th:field="*{photo}"> <input
+				<input type="hidden" id="photoData" th:field="*{photo}" > <input
 					type="hidden" id="outPhotoData" th:field="*{outPhoto}" />
 
-				<button type="submit" class="btn-submit">Submit Attendance</button>
+<button type="submit" class="btn-submit" th:if="${!isHR}">Submit Attendance</button>
+
 			</form>
 		</aside>
 
@@ -173,19 +191,19 @@
     <div class="history-actions">
 
         <!-- Search -->
-        <form id="searchForm" action="javascript:void(0);" class="search-form" sec:authorize="hasAnyAuthority('admin', 'accountant', 'manager')">
-            <input type="text"
-                   id="searchInput"
-                   class="form-control"
-                   placeholder="Enter employee name...">
-
-            <button type="submit" class="btn btn-primary">
-                Search Employee
-            </button>
-        </form>
+       <form id="searchForm" action="javascript:void(0);" class="search-form" sec:authorize="hasAnyAuthority('admin', 'accountant', 'manager', 'hr')">
+    <input type="text"
+           id="searchInput"
+           class="form-control"
+           placeholder="Enter employee name...">
+    <button type="submit" class="btn btn-primary">
+        Search Employee
+    </button>
+</form>
+<div id="searchResults" class="list-group mt-3" style="max-height: 400px; overflow-y: auto; z-index: 1000; position: absolute; width: 100%;"></div>
 
  <!-- Summary -->
-        <div class="summary-form" sec:authorize="hasAnyAuthority('admin', 'accountant')">
+        <div class="summary-form" sec:authorize="hasAnyAuthority('admin', 'accountant', 'hr')">
     <input type="month"
            id="monthPicker"
            required
@@ -216,7 +234,7 @@
 			<table class="table" id="historyTable">
 				<thead>
 					<tr>
-					    <th id="thFullName" style="display: none;">Full Name</th>
+					     <th id="thFullName" style="display: none;">Full Name</th>
 						<th>Date</th>
 						<th>Time</th>
 						<th>Location</th>
@@ -224,7 +242,7 @@
 						<th>INPhoto</th>
 						<th>OutPhoto</th>
 						<th>Duration</th>
-						<th sec:authorize="hasAnyAuthority('admin', 'manager')">Action</th>
+						<th sec:authorize="hasAnyAuthority('admin', 'manager', 'hr')">Action</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -243,8 +261,8 @@
 									PM</span>
 							</th:block>
 						</td>
-						<td th:text="${ts.location}">office</td>
-						<td th:text="${ts.status}">Present</td>
+						<td th:text="${ts.location}">Not Fill</td>
+						<td th:text="${ts.status == 'Leave' and ts.leaveType != null} ? 'Leave (' + ${ts.leaveType} + ')' : ${ts.status}">Present</td>
 						<td>
 							<!-- Hidden image used for reference if needed --> <img
 							th:src="@{${ts.photo}}" th:id="'img-' + ${tsStat.index}"
@@ -264,7 +282,7 @@
 						<td><span class="badge-duration"><span
 								class="row-total">0.0</span></span></td>
 						<td
-							sec:authorize="hasAnyAuthority('admin', 'manager')">
+							sec:authorize="hasAnyAuthority('admin', 'hr')">
 							<!-- Cleaned up link with a dedicated class and modern SVG icon -->
 							<a class="btn-edit"
 							th:href="@{/timesheets/update/{id}(id=${ts.id})}"
@@ -295,25 +313,26 @@
 			</div>
 			<!-- Right-Aligned Pagination Block Wrapper -->
 			<div th:if="${totalPages > 1}" class="pagination-container">
-				<!-- Previous Button -->
-				<a th:href="@{/timesheets(page=${currentPage - 1})}"
-					th:classappend="${currentPage == 0} ? 'disabled' : ''"
-					class="btn btn-outline-secondary"> Previous </a>
+    <!-- Previous Button -->
+    <a th:href="@{/timesheets(page=${currentPage - 1}, keyword=${keyword})}"
+       th:classappend="${currentPage == 0} ? 'disabled' : ''"
+       class="btn btn-outline-secondary"> Previous </a>
 
-				<!-- Page Numbers Wrapper -->
-				<div class="page-numbers">
-					<span th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
-						<a th:href="@{/timesheets(page=${i})}" th:text="${i + 1}"
-						th:classappend="${currentPage == i} ? 'btn-primary' : 'btn-outline-primary'"
-						class="btn"> </a>
-					</span>
-				</div>
+    <!-- Page Numbers Wrapper -->
+    <div class="page-numbers">
+        <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+            <a th:href="@{/timesheets(page=${i}, keyword=${keyword})}" 
+               th:text="${i + 1}"
+               th:classappend="${currentPage == i} ? 'btn-primary' : 'btn-outline-primary'"
+               class="btn"> </a>
+        </span>
+    </div>
 
-				<!-- Next Button -->
-				<a th:href="@{/timesheets(page=${currentPage + 1})}"
-					th:classappend="${currentPage + 1 == totalPages} ? 'disabled' : ''"
-					class="btn btn-outline-secondary"> Next </a>
-			</div>
+    <!-- Next Button -->
+    <a th:href="@{/timesheets(page=${currentPage + 1}, keyword=${keyword})}"
+       th:classappend="${currentPage + 1 == totalPages} ? 'disabled' : ''"
+       class="btn btn-outline-secondary"> Next </a>
+</div>
 		</main>
 		<div id="editFormContainer" class="form-container"
 			style="display: none;">
@@ -326,13 +345,14 @@
 
 					<!-- Row 1: Date & Location -->
 					<div class="form-row">
+					
 						<div class="form-group">
 							<label>Date</label> <input type="date" th:field="*{date}"
 								required />
 						</div>
 						<div class="form-group">
 							<label>Location</label> <input type="text" th:field="*{location}"
-								placeholder="Enter site/location" />
+								placeholder="Enter site/location"/>
 						</div>
 					</div>
 
@@ -343,8 +363,8 @@
 							<option value="Absent">Absent</option>
 							<option value="Holiday">Holiday</option>
 							<option value="Half Day">Half Day</option>
-							<option value="WorkingSun">Working Sunday</option>
 							<option value="Sunday">Sunday</option>
+							<option value="WorkingSun">Working Sunday</option>
 						</select>
 					</div>
 
@@ -467,7 +487,6 @@ const getUserCurrentAddress = async (latitude, longitude) => {
         startCameraBtn.style.cursor = "pointer";
     }
 };
-
 document.querySelector('.geo-btn').addEventListener('click', () => { 
     if (navigator.geolocation) {
         showDetails.textContent = "Fetching current GPS coordinates...";
@@ -487,6 +506,8 @@ document.querySelector('.geo-btn').addEventListener('click', () => {
         showDetails.textContent = "Geolocation is not supported by this browser.";
     }
 });
+
+
  async function startCamera() {
 	    try {
 	        // CHANGED: facingMode is set to "user" for the front camera
@@ -576,6 +597,49 @@ function capturePhoto() {
         console.log("Camera engine powered down successfully.");
     }
 }
+document.addEventListener("DOMContentLoaded", function () {
+    const form = document.querySelector("form");
+    
+    if (form) {
+        form.addEventListener("submit", function (event) {
+            // NEW: Fetch the status value first
+            const statusSelect = document.getElementById('statusSelect');
+            const currentStatus = statusSelect ? statusSelect.value : 'Present';
+
+            // NEW: If status is Holiday or Leave, skip photo validation entirely
+            if (currentStatus === "Holiday" || currentStatus === "Leave") {
+                console.log("Skipping photo validation for Holiday/Leave.");
+                return; // Allows the form to submit naturally
+            }
+
+            // Fetch runtime values for punch-out state
+            const dayOutVal = document.getElementById('timeOut') ? document.getElementById('timeOut').value : '';
+            const nightOutVal = document.getElementById('nightTimeOut') ? document.getElementById('nightTimeOut').value : '';
+            
+            let targetInput = null;
+            let targetLabel = "";
+
+            if (dayOutVal !== "" || nightOutVal !== "") {
+                targetInput = document.getElementById("outPhotoData");
+                targetLabel = "Out-Time Photo";
+            } else {
+                targetInput = document.getElementById("photoData");
+                targetLabel = "In-Time Photo";
+            }
+
+            if (!targetInput || !targetInput.value || targetInput.value.trim() === "") {
+                event.preventDefault(); // Aborts form sending
+                
+                alert(`❌ Submission Blocked: You must capture and geotag your ${targetLabel} before you can submit this form.`);
+                
+                const webcamView = document.getElementById("webcam");
+                if (webcamView) {
+                    webcamView.scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+        });
+    }
+});
 </script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
@@ -635,7 +699,6 @@ document.addEventListener("DOMContentLoaded", function () {
     	  return `${hours} hrs ${mins} min`;
     	}
 
-    // Function to render rows for the active page slice
     function renderTablePage() {
         tableBody.innerHTML = ""; 
         const totalCols = isSearching ? 9 : 8; 
@@ -697,8 +760,7 @@ document.addEventListener("DOMContentLoaded", function () {
         paginationContainer.innerHTML = "";
 
         const totalPages = Math.ceil(currentData.length / itemsPerPage);
-        if (totalPages <= 1) return; // Hide navigation if everything fits on page 1
-
+        if (totalPages <= 1) return; 
         const nav = document.createElement("nav");
         nav.className = "pagination-nav";
 
@@ -780,7 +842,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 });
-
 
 </script>
 <script>
@@ -903,9 +964,7 @@ const apiUrl = `/timesheets/attendance-summary/export?month=${monthValue}`;
         document.addEventListener("DOMContentLoaded", function() {
             filterStatusOptions();
         });
-        
-        
-        // Function to update required status of Site Name based on timeIn
+  
         function updateValidation() {
             const timeIn = document.getElementById('timeIn').value;
             const siteName = document.getElementById('userLocation');
@@ -958,6 +1017,8 @@ const apiUrl = `/timesheets/attendance-summary/export?month=${monthValue}`;
                 });
             }
         });
+        
+        
     </script>
 
 </html>

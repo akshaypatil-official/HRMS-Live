@@ -8,8 +8,10 @@ import org.hibernate.annotations.OnDeleteAction;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 
+import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -27,6 +29,7 @@ public class Timesheet {
     private Long id;
 
     private LocalDate date;
+    private String leaveType;
     private LocalTime timeIn;
     private LocalTime timeOut;
     private LocalTime nightTimeIn;
@@ -35,8 +38,9 @@ public class Timesheet {
     @Column(name = "night_status")
     private String nightStatus; 
     @Lob
-    @Column(columnDefinition = "LONGTEXT")
+    @Basic(fetch = FetchType.LAZY)
     private String photo;
+    
     private String location;
 
     @JsonBackReference
@@ -46,7 +50,7 @@ public class Timesheet {
     private User user;
 
     @Lob
-    @Column(columnDefinition = "LONGTEXT")
+    @Basic(fetch = FetchType.LAZY)
     private String outPhoto;
     
 	public Long getId() {
@@ -143,6 +147,14 @@ public class Timesheet {
 
 	public void setOutPhoto(String outPhoto) {
 		this.outPhoto = outPhoto;
+	}
+
+	public String getLeaveType() {
+		return leaveType;
+	}
+
+	public void setLeaveType(String leaveType) {
+		this.leaveType = leaveType;
 	}
         
 }
