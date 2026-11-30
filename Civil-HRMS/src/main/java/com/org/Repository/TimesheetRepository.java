@@ -57,7 +57,8 @@ public interface TimesheetRepository extends JpaRepository<Timesheet, Long> {
 	    	);
 
 
-	    @Query("SELECT t FROM Timesheet t WHERE t.user.user_id = :userId ORDER BY t.id DESC LIMIT 1")
+	    @Query(value = "SELECT * FROM timesheet WHERE user_id = :userId ORDER BY date DESC, id DESC LIMIT 1", nativeQuery = true)
 	    Optional<Timesheet> findLatestTimesheetByUserId(@Param("userId") Long userId);
+
 	    
 }

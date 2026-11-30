@@ -26,5 +26,7 @@ public interface UserService extends UserDetailsService{
 
 	List<User> getAllActiveUsers();
 
-	Optional<User> findByFirstNameOrLastName(String name); 
+	Optional<User> findByFirstNameOrLastName(String name);
+
+	User authenticateUser(String email, String password); 
 }

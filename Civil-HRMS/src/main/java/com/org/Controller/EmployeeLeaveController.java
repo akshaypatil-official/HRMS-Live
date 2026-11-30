@@ -107,14 +107,28 @@ public class EmployeeLeaveController{
             @RequestParam("leaveReason") String leaveReason,
             @RequestParam(value = "userId", required = false) Long userId,          
             @RequestParam(value = "timesheetId", required = false) Long timesheetId,
+            HttpSession session,
+            Principal principal, // २. येथे Principal पॅरामीटर जोडला आहे
             RedirectAttributes redirectAttributes) {
 
         try {
-            // Direct call to service without user-facing defensive validation checks
-            leaveService.saveLeaveApplication(employeeName, leaveType, fromDateStr, toDateStr, totalDays, leaveReason, userId, timesheetId);
+            // ३. लॉगिन सेशन किंवा Principal मधून युजरची ID काढणे
+        	User loggedInUser = (User) session.getAttribute("loggedInUser");
+        	if (loggedInUser != null) {
+        	    userId = loggedInUser.getUser_id();
+        	} else if (principal != null) {
+        	    User currentUser = userService.findByEmail(principal.getName());
+        	    if (currentUser != null) {
+        	        userId = currentUser.getUser_id();
+        	    }
+        	}
+
+            leaveService.saveLeaveApplication(
+                employeeName.trim(), leaveType, fromDateStr, toDateStr, totalDays, leaveReason, userId, timesheetId
+            );
             redirectAttributes.addFlashAttribute("successMessage", "Leave applied successfully!");
         } catch (Exception e) {
-            // Dynamic error logging 
+            e.printStackTrace();
             redirectAttributes.addFlashAttribute("errorMessage", "Error submitting leave: " + e.getMessage());
         }
 

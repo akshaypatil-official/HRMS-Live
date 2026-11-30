@@ -168,7 +168,7 @@ public class LeaveServiceImpl implements LeaveService{
                     .orElseGet(() -> {
                         Timesheet newSheet = new Timesheet();
                         newSheet.setUser(user);
-                         newSheet.setDate(LocalDate.now()); 
+                        newSheet.setDate(LocalDate.now()); 
                         newSheet.setStatus("ACTIVE");
                         return timesheetRepository.save(newSheet); 
                     });
@@ -189,7 +189,7 @@ public class LeaveServiceImpl implements LeaveService{
 
         return leaveRepository.save(leave);
     }
-
+    
     @Override
     public long getCountByStatus(String status) {
         return leaveRepository.countByStatusIgnoreCase(status);

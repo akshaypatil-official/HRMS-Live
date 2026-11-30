@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.Query;
 
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+
+import com.org.Entity.LeaveBalance;
 import com.org.Entity.User;
 
 
@@ -52,5 +54,6 @@ Optional<User> findByFirstName(String firstName);
 @Query("SELECT u FROM User u WHERE " +
 	       "LOWER(CONCAT(u.firstName, ' ', COALESCE(u.lastName, ''))) LIKE LOWER(CONCAT('%', :name, '%'))")
 	List<User> findByFirstNameOrLastName(@Param("name") String name);
+
 
 }

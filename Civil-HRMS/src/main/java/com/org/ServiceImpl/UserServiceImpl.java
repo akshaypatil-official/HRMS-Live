@@ -185,4 +185,16 @@ public class UserServiceImpl implements UserService {
 		return userRepository.findAll();
 	}
 
+	@Override
+	public User authenticateUser(String email, String password) {
+	    // १. ईमेलच्या आधारे डेटाबेसमधून युजर शोधा
+	    User user = userRepository.findByEmail(email);
+
+	    // २. युजर सापडला तर आणि पासवर्ड बरोबर असेल तरच 'user' ऑब्जेक्ट परत पाठवा
+	    if (user != null && user.getPassword().equals(password)) {
+	        return user;
+	    }
+
+	    return null;
+	}
 }	

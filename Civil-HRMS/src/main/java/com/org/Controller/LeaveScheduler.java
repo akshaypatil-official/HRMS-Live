@@ -23,7 +23,7 @@ public class LeaveScheduler {
           this.leaveService = leaveService;
      } 
 
-     @Scheduled(cron = "0 0 0 1 * ?")
+//     @Scheduled(cron = "0 0 0 1 * ?")
      public void addMonthlyEarnedLeave() {
 
          // 1. सर्व युझर्सचे IDs एकाच लिस्टमध्ये गोळा करा
