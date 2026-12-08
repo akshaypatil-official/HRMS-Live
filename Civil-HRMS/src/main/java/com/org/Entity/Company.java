@@ -23,7 +23,7 @@ public class Company {
 	private String name;
 
 	@OneToMany(mappedBy = "company")
-    @JsonIgnore // <-- Add this to prevent Jackson from looping back and crashing
+    @JsonIgnore // 
     private Collection<MaterialTransaction> transactions;
 	
 	// Constructors

@@ -68,7 +68,6 @@ public class SecurityConfiguration {
             }, UsernamePasswordAuthenticationFilter.class)
 
             .authorizeHttpRequests((requests) -> requests
-                    // FIX 2: Added "/" explicitly to permitAll so unauthenticated users land cleanly on /login
                     .requestMatchers("/", "/css/**", "/js/**", "/images/**", "/favicon.ico", "/error", "/login", "/force-logout").permitAll()
                     .requestMatchers("/material-ledger/**").authenticated()
                     .requestMatchers("/employees").hasAnyAuthority("admin", "manager", "hr")

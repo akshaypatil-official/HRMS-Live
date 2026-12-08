@@ -1,11 +1,9 @@
 package com.org.Controller;
 
-
 import java.io.IOException;
 import java.security.Principal;
 import java.time.YearMonth;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +23,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-
 
 import com.org.Entity.Timesheet;
 import com.org.Entity.User;
@@ -61,7 +58,6 @@ public class TimesheetController {
             return "redirect:/login"; 
         }
 
-        // २. सुधारणा:userService चा ऑब्जेक्ट वापरून (स्मॉल लेटर्स) findByEmail कॉल करा
         User user = userService.findByEmail(principal.getName());
         boolean isHR = false;
         

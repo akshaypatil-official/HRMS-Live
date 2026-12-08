@@ -26,7 +26,7 @@ public class LabourServiceImpl implements LabourService{
 	 
 	@Override
 	public List<Labour> getAllLabours() {
-	    // This will now compile successfully
+	 
 	    return labourRepository.findAllByOrderByDateDescIdDesc();
 	}	
 	 
@@ -47,7 +47,7 @@ public class LabourServiceImpl implements LabourService{
 	 @Override
 	 @Transactional
 	 public boolean deleteById(Long id) {
-	     // Check if the record exists in the database first
+	     
 	     if (labourRepository.existsById(id)) {
 	    	 labourRepository.deleteById(id);
 	         return true; 

@@ -20,7 +20,6 @@ public interface dashBoardRepository extends JpaRepository<Timesheet, Long>{
 
 	    int countByDate(LocalDate date);
 	    
-	    // Explicit custom queries using the 'date' property
 	   @Query("SELECT COUNT(t) FROM Timesheet t WHERE t.date = :date")
 	   int countActiveNow(@Param("date") LocalDate date);
 

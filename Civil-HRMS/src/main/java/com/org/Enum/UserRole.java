@@ -1,5 +1,6 @@
 package com.org.Enum;
 
+
 public enum UserRole {
 	
 	ADMIN,
@@ -8,9 +9,14 @@ public enum UserRole {
 	
 	ENGINEER,
 	
+	SENIOR_ENGINEER,
+	
 	ACCOUNTANT,
 	
-    SUPERVISOR,
+	SENIOR_ACCOUNTANT,
+	
+	SUPERVISOR,
 	
 	HR
+
 }

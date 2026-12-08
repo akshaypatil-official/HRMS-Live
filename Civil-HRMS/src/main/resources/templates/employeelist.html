@@ -56,9 +56,7 @@
 		<div class="action-bar">
 			<!-- Matches @GetMapping("/employees") -->
 			<form th:action="@{/employees}" method="get">
-				<!-- <input type="text" name="keyword"
-					placeholder="Search by first name..." th:value="${keyword}">
-				<button type="submit" class="btn-search">Search</button> -->
+	
 				<a th:if="${keyword != null}" th:href="@{/employees}"
 					style="font-size: 13px; align-self: center;">Clear</a>
 			</form>
@@ -73,17 +71,20 @@
 					<th>Email</th>
 					<th>Phone No</th>
 					<th>Designation</th>
+					<th>Joining Date</th>
 					<th>Actions</th>
 				</tr>
 			</thead>
 			<tbody>
 				<!-- Iterates over listEmployees from Controller -->
 				<tr th:each="employee : ${listEmployees}">
+
 					<!-- Using literal substitution for cleaner name concatenation -->
 					<td th:text="|${employee.firstName} ${employee.lastName}|"></td>
 					<td th:text="${employee.email}"></td>
 					<td th:text="${employee.phoneNo}"></td>
 					<td th:text="${employee.designation}"></td>
+					<td th:text="${employee.doj}"></td>
 					<td>
 						<!-- Corrected Edit link with dynamic ID --> 
 						<button type="button" 
@@ -98,7 +99,7 @@
             [[${employee.doj}]], 
             [[${employee.designation}]], 
             [[${employee.gender}]], 
-            [[${employee.aadharNO}]], 
+            [[${employee.aadharNO}]], 		
             [[${employee.panCardNo}]], 
             [[${employee.address}]]
         )">
@@ -119,7 +120,8 @@
 			</tbody>
 		</table>
 	</main>
-<div id="editModal" class="modal-backdrop" style="display: none;">
+	
+	<div id="editModal" class="modal-backdrop" style="display: none;">
     <div class="modal-container">
         <h2>Edit Employee Details</h2>
 
@@ -165,6 +167,16 @@
                     <label for="modalDesignation">Designation</label>
                     <input type="text" id="modalDesignation" name="designation" />
                 </div>
+<div class="form-group">
+    <label for="modalRole">Role</label>
+    <select id="modalRole" name="roleId">
+        <option value="">Select Role</option>
+        <option th:each="r : ${allRoles}" 
+                th:value="${r.id}" 
+                th:text="${r.name}">
+        </option>
+    </select>
+</div>
 
                 <div class="form-group">
                     <label for="modalGender">Gender</label>
@@ -199,25 +211,27 @@
         </form>
     </div>
 </div>
+
+
 </body>
  <script type="text/javascript">
     $(document).ready( function () {
-        // FIXED: Selector changed from '#myTable' to '#employeeTable' to match your actual table ID
+       
         $('#myTable').DataTable({
             "paging": true,      
             "ordering": true,    
             "columnDefs": [
-                { "orderable": false, "targets": 4 } /* Prevents table sort UI actions on the 'Actions' column */
+                { "orderable": false, "targets": 4 }
             ]
         });
     });
+    
     </script>
-     <script>
+    <script>
 function openEditModal(id, firstName, lastName, email, phoneNo, dob, doj, designation, gender, aadharNo, panCardNo, address) {
-    // Set form action endpoint dynamically
+    
    document.getElementById('editForm').action = '/employees/update/' + id;
 
-    // Populate explicit fields
     document.getElementById('modalUserId').value = id;
     document.getElementById('modalFirstName').value = firstName || '';
     document.getElementById('modalLastName').value = lastName || '';
@@ -247,4 +261,5 @@ window.onclick = function(event) {
     }
 }
 </script>
+   
 </html>

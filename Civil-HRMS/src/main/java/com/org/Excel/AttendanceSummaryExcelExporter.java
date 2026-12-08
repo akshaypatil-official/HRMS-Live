@@ -57,10 +57,9 @@ public class AttendanceSummaryExcelExporter {
         headerStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
         headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
 
-        // सुधारणा: "HALF DAY" कॉलम इथून काढला आहे
         String[] headers = { 
             "EMPLOYEE NAME", "COMPANY NAME", "TOTAL DAYS", "PRESENT DAYS", 
-            "ABSENT DAYS", "PAID LEAVE", "FULL NIGHT", "HALF NIGHT", "SUNDAY", "WORKING SUNDAY", "HOLYDAYS", "TOTAL ATTENDANCE DAYS" 
+            "ABSENT DAYS", "PAID LEAVE", "FULL NIGHT", "HALF NIGHT", "SUNDAY", "HOLYDAYS", "TOTAL ATTENDANCE DAYS" 
         };
 
         for (int i = 0; i < headers.length; i++) {
@@ -86,7 +85,6 @@ public class AttendanceSummaryExcelExporter {
             Row row = sheet.createRow(rowCount++); 
             int columnCount = 0; 
 
-            // 1. EMPLOYEE NAME 
             String fullName = ""; 
             if (record.getUser() != null) { 
                 String firstName = record.getUser().getFirstName() != null ? record.getUser().getFirstName() : ""; 
@@ -95,14 +93,11 @@ public class AttendanceSummaryExcelExporter {
             } 
             createCell(row, columnCount++, fullName, cellStyle); 
 
-            // 2. COMPANY NAME 
             String compName = (record.getUser() != null && record.getUser().getCompany() != null) ? record.getUser().getCompany().getName() : ""; 
             createCell(row, columnCount++, compName, cellStyle); 
 
-            // 3. TOTAL DAYS 
             createCell(row, columnCount++, this.daysInMonth, cellStyle); 
 
-            // Joining Date Logic 
             int startDay = 1; 
             if (record.getUser() != null && record.getUser().getDoj() != null && !record.getUser().getDoj().trim().isEmpty()) { 
                 try { 
@@ -136,26 +131,23 @@ public class AttendanceSummaryExcelExporter {
             double fullNights = countStatus(nightStatus, "Full Night"); 
             double halfNights = countStatus(nightStatus, "Half Night"); 
             double sundayDays = sundayCount; 
-            double workingSunday = countStatus(rawStatus, "WorkingSun"); 
             double holiDays = countStatus(rawStatus, "holiDay"); 
 
             if (halfDays > 0) {
                 presentDays += (halfDays * 0.5); 
                 absentDays += (halfDays * 0.5);  
             }
-            double totalAttendance = presentDays + paidLeaves + fullNights + (halfNights * 0.5) + sundayDays + holiDays + workingSunday; 
+            double totalAttendance = presentDays + paidLeaves + fullNights + (halfNights * 0.5) + sundayDays + holiDays; 
             createCell(row, columnCount++, presentDays, cellStyle);     // 4. PRESENT DAYS 
             createCell(row, columnCount++, absentDays, cellStyle);      // 5. ABSENT DAYS 
             createCell(row, columnCount++, paidLeaves, cellStyle);      // 6. PAID LEAVE <-- नवीन जोडला आहे
             createCell(row, columnCount++, fullNights, cellStyle);      // 7. FULL NIGHT 
             createCell(row, columnCount++, halfNights, cellStyle);      // 8. HALF NIGHT 
             createCell(row, columnCount++, sundayDays, cellStyle);      // 9. SUNDAY 
-            createCell(row, columnCount++, workingSunday, cellStyle);   // 10. WORKING SUNDAY 
             createCell(row, columnCount++, holiDays, cellStyle);        // 11. HOLYDAYS 
             createCell(row, columnCount++, totalAttendance, cellStyle); // 12. TOTAL ATTENDANCE DAYS 
         }     
         
-        // एकूण १२ कॉलम्ससाठी ऑटो-साइज लूप लिमिट १२ केली
         for (int i = 0; i < 12; i++) {
             sheet.autoSizeColumn(i);
         }
@@ -168,7 +160,6 @@ public class AttendanceSummaryExcelExporter {
         }
         String cleanStatus = rawStatus.trim();
 
-        // 1. Mass summary keywords
         if (cleanStatus.equalsIgnoreCase("All Present") || cleanStatus.equalsIgnoreCase("Present All")) {
             return target.equalsIgnoreCase("Present") ? this.daysInMonth : 0.0;
         }
@@ -180,7 +171,6 @@ public class AttendanceSummaryExcelExporter {
             return 0.0;
         }
         
-        // 2. जर "3 Present" किंवा "1.5 Leave" असा आकडा आधी असेल तर तो काढण्यासाठी पॅटर्न
         Pattern pattern = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*" + Pattern.quote(target), Pattern.CASE_INSENSITIVE);
         Matcher matcher = pattern.matcher(cleanStatus);
         if (matcher.find()) {
@@ -197,8 +187,7 @@ public class AttendanceSummaryExcelExporter {
             String[] days = cleanStatus.split(",");
             for (String dayStatus : days) {
                 String dayClean = dayStatus.trim().toLowerCase();
-                // येथे बदल केला: अचूक मॅच किंवा शब्दाची सुरुवात target ने झाल्यास (उदा. leave (sick) मध्ये leave ने सुरुवात होते)
-                if (dayClean.equalsIgnoreCase(targetLower) || dayClean.startsWith(targetLower)) {
+               if (dayClean.equalsIgnoreCase(targetLower) || dayClean.startsWith(targetLower)) {
                     count++;
                 }
             }
@@ -213,7 +202,6 @@ public class AttendanceSummaryExcelExporter {
 
     private void createCell(Row row, int columnCount, Object value, CellStyle style) {
         Cell cell = row.createCell(columnCount);
-        // Type checking चा क्रम योग्य आहे
         if (value instanceof Integer) {
             cell.setCellValue((Integer) value);
         } else if (value instanceof Long) {
@@ -230,8 +218,7 @@ public class AttendanceSummaryExcelExporter {
 
     public void export(HttpServletResponse response) throws IOException {
         writeHeaderLine();
-        writeDataLines();
-        // बदल ३: मोठा डेटा असल्यास फ्लश (Flush) करणे सुरक्षित असते
+        writeDataLines(); 	
         response.flushBuffer(); 
         
         workbook.write(response.getOutputStream());

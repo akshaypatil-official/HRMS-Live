@@ -13,30 +13,25 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.org.Entity.Leave;
 import com.org.Service.LeaveService;
-import com.org.Service.UserService;
 
 
 @Controller
 public class LeaveManagementController {
         
     private final LeaveService leaveService;
-    private final UserService userService;
+    
 
-    public LeaveManagementController(LeaveService leaveService, UserService userService) {
+    public LeaveManagementController(LeaveService leaveService) {
         this.leaveService = leaveService;
-        this.userService = userService;
     }
 
     @GetMapping("/leave")
     public String showLeavePage(Model model) {
-        // 1. Object la List<Leaves> madhe cast kara
         @SuppressWarnings("unchecked")
         List<Leave> appliedLeaves = (List<Leave>) leaveService.getAllLeaveRequests();
         if (appliedLeaves == null) {
             appliedLeaves = new ArrayList<>();
         }
-
-        // 2. Java Stream madhunach counts kadha
         long pendingCount = appliedLeaves.stream()
                 .filter(l -> "PENDING".equalsIgnoreCase(l.getStatus()))
                 .count();
@@ -82,7 +77,6 @@ public class LeaveManagementController {
         RedirectAttributes redirectAttributes) { 
         
         try { 
-            // 🌟 एकाच मेथडला leaveId, action, आणि लॉगिन ईमेल पास करा
             leaveService.updateLeaveStatusAndSync(leaveId, action, principal.getName()); 
             
             if ("APPROVE".equalsIgnoreCase(action)) {

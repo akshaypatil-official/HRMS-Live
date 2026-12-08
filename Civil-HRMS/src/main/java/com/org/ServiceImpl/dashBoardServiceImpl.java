@@ -44,7 +44,7 @@ public class dashBoardServiceImpl implements dashBoardService {
         return totalUsers - activeUsers;
     }
 
-    // 🔥 NEW OPTIMIZED METHOD: Bina poora Object load kiye sirf names nikalna
+
     @Override
     public List<String> getMissingAttendanceNames(LocalDate date) {
         return userRepo.findMissingAttendanceNamesByDate(date);
@@ -52,6 +52,6 @@ public class dashBoardServiceImpl implements dashBoardService {
 
     @Override
     public List<User> getAllUsers() {
-        return userRepo.findAll(); // Agar kahi aur use hota ho toh rehne dein
+        return userRepo.findAll(); 
     }
 }

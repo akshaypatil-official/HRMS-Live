@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -122,7 +121,6 @@ public class MaterialLedgerServiceImpl implements MaterialLedgerService{
     @Transactional
     public boolean deleteTransactionById(String transactionId) {
         try {
-            // Convert the String ID from frontend into a Long
             Long id = Long.parseLong(transactionId);
             
             if (txRepository.existsById(id)) {
@@ -131,7 +129,7 @@ public class MaterialLedgerServiceImpl implements MaterialLedgerService{
             }
             return false;
         } catch (NumberFormatException e) {
-            // Returns false if frontend accidentally sends a non-numeric string
+           
             return false; 
         }
     }

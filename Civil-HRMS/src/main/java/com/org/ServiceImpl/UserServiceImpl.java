@@ -48,22 +48,17 @@ public class UserServiceImpl implements UserService {
 
     @Override 
     public User save(UserRegistrationDto dto) {
-        // 1. Fetch and validate the Role Entity
         Long roleId = Long.parseLong(dto.getRole_Id());
         Role role = roleRepository.findById(roleId)
                 .orElseThrow(() -> new IllegalArgumentException("Role ID " + roleId + " not found"));
         
-        // 2. Fetch and validate the Company Entity
         if (dto.getCompanyId() == null) {
             throw new IllegalArgumentException("Company selection is required.");
         }
         Company company = companyRepo.findById(dto.getCompanyId())
                 .orElseThrow(() -> new IllegalArgumentException("Company ID " + dto.getCompanyId() + " not found"));
-        
-        // 3. Create a fresh User instance using an empty constructor
+       
         User user = new User();
-        
-        // 4. Assign text and relation fields safely using Setters
         user.setFirstName(dto.getFirstName());
         user.setLastName(dto.getLastName());
         user.setPhoneNo(dto.getPhoneNo());
@@ -71,29 +66,24 @@ public class UserServiceImpl implements UserService {
         user.setAddress(dto.getAddress());
         user.setGender(dto.getGender());
         user.setEmail(dto.getEmail());
-        user.setCompany(company); // Links the full Company entity block safely
-        user.setPassword(passwordEncoder.encode(dto.getPassword())); // Encrypts the password
+        user.setCompany(company);
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));
         user.setDob(dto.getDob());
         user.setDoj(dto.getDoj());
-        // 6. Set the Role relationship list collection
         List<Role> rolesList = new ArrayList<>();
         rolesList.add(role);
         user.setRoles(rolesList);
 
-        // 7. Save to database
         return userRepository.save(user);
     }
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
 
-        // 1. Fetch user by email from the database
         User user = userRepository.findByEmail(email);
         if (user == null) {
             throw new UsernameNotFoundException("Invalid username or password.");
         }
-
-        // 2. Return the authenticated Spring Security user using your map helper
         return new org.springframework.security.core.userdetails.User(
             user.getEmail(), 
             user.getPassword(), 
@@ -101,7 +91,6 @@ public class UserServiceImpl implements UserService {
         );
     }
 
-    // Your helper method is perfect - keeping it clean and robust
     private Collection<? extends GrantedAuthority> mapRolesToAuthorities(Collection<Role> roles) {
         if (roles == null) {
             return new ArrayList<>();
@@ -114,11 +103,11 @@ public class UserServiceImpl implements UserService {
     
     @Override
     public User getUserByEmail(String email) {
-        // Calling your repository method
+      
         User user = userRepository.findByEmail(email);
         
         if (user == null) {
-            // Log it for debugging
+         
             System.out.println("Service: User not found for email: " + email);
         }        
         return user;
@@ -130,7 +119,7 @@ public class UserServiceImpl implements UserService {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.isAuthenticated()) {
             String email = auth.getName();
-            User user = userRepository.findByEmail(email); // Returns User object
+            User user = userRepository.findByEmail(email); 
             if (user != null) {
                 return user.getFirstName();
             }
@@ -153,7 +142,6 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	public String getCompanyName(Long user_Id) {
-	    // Fetches the company name via table join using the user's ID
 	    return userRepository.findCompanyNameByUser_Id(user_Id); 
 	}
 
@@ -167,7 +155,6 @@ public class UserServiceImpl implements UserService {
 	    if (name == null || name.trim().isEmpty()) {
 	        return Optional.empty();
 	    }
-	    // दोन शब्दांमधील जास्त स्पेस काढून टाकण्यासाठी (उदा. "Rahul   Patil" -> "Rahul Patil")
 	    String cleanName = name.trim().replaceAll("\\s+", " ");
 	    
 	    List<User> users = userRepository.findByFirstNameOrLastName(cleanName);
@@ -187,10 +174,8 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	public User authenticateUser(String email, String password) {
-	    // १. ईमेलच्या आधारे डेटाबेसमधून युजर शोधा
 	    User user = userRepository.findByEmail(email);
 
-	    // २. युजर सापडला तर आणि पासवर्ड बरोबर असेल तरच 'user' ऑब्जेक्ट परत पाठवा
 	    if (user != null && user.getPassword().equals(password)) {
 	        return user;
 	    }

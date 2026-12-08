@@ -36,17 +36,14 @@ public class dashBoardController {
             dateSearch = LocalDate.now();
         }
 
-        // 1. Sirf 3 zaroori DB calls (No duplicate queries)
         List<Timesheet> activities = Optional.ofNullable(dashBoardServ.getAttendanceByDate(dateSearch))
                                              .orElse(Collections.emptyList());
         int totalUsers = dashBoardServ.getTotalUsersCount();
         List<String> missingAttendanceNames = Optional.ofNullable(dashBoardServ.getMissingAttendanceNames(dateSearch))
                                                       .orElse(Collections.emptyList());
 
-        // 2. Pending Count (Missing Attendance Count) bina extra query ke nikalein
         int pendingApprovals = missingAttendanceNames.size();
 
-        // 3. Missing Attendance + Unapproved Timesheets ko merge karein
         List<String> totalPendingActionList = new ArrayList<>(missingAttendanceNames);
 
         List<String> pendingApprovalNames = activities.stream()
@@ -56,7 +53,7 @@ public class dashBoardController {
 
         totalPendingActionList.addAll(pendingApprovalNames);
 
-        // 4. Populate Spring UI Model
+        
         model.addAttribute("activities", activities);
         model.addAttribute("totalEmployees", totalUsers);
         model.addAttribute("pendingApprovals", pendingApprovals);

@@ -22,17 +22,14 @@ public class TimesheetScheduler {
         this.userService = userService;
         this.timesheetService = timesheetService;
     }
-
-    // दररोज रात्री 11:59:00 PM वाजता रन होईल
     @Scheduled(cron = "0 59 23 * * *")
     public void autoFillAbsentRecords() {
         LocalDate today = LocalDate.now();
-               List<User> activeUsers = userService.getAllActiveUsers(); // सुधारणा
+               List<User> activeUsers = userService.getAllActiveUsers(); 
 
         for (User user : activeUsers) {
-            String username = user.getEmail(); // किंवा user.getUsername() जे तुम्ही वापरत असाल
+            String username = user.getEmail(); 
 
-            // २. HR रोल चेक करा - जर HR असेल तर त्याला एब्सेंट लावू नका, थेट पुढच्या युझरकडे जा
             boolean isHRUser = user.getRoles() != null && user.getRoles().stream() 
                     .anyMatch(role -> "HR".equalsIgnoreCase(role.getName())); 
             
@@ -42,12 +39,10 @@ public class TimesheetScheduler {
 
             boolean hasLoggedTime = timesheetService.hasUserLoggedTimeForDate(username, today);
             
-            // जर युझरने आज दिवसभरात कोणतीही एन्ट्री केली नसेल (हजर नसेल)
             if (!hasLoggedTime) {
                 Timesheet absentRecord = new Timesheet();
                 absentRecord.setDate(today);
                 
-                // जर आज रविवार असेल तर "Sunday" स्टेटस द्या, नाहीतर "Absent" द्या
                 if (today.getDayOfWeek() == java.time.DayOfWeek.SUNDAY) {
                     absentRecord.setStatus("Sunday");
                 } else {

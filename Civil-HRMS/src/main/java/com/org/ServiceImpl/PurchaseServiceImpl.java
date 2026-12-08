@@ -1,8 +1,6 @@
 package com.org.ServiceImpl;
 
 import java.util.List;
-
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.org.Entity.Purchase;
@@ -49,14 +47,13 @@ public class PurchaseServiceImpl implements PurchaseService {
 
 	 @Override
 	    public void savePurchase(Purchase purchase, String username) {
-	        // 1. Fetch the user from the DB using the name from Principal
-	        User user = userRepo.findByEmail(username); // or findByUsername
+	        User user = userRepo.findByEmail(username); 
 	        
 	        if (user == null) {
 	            throw new RuntimeException("User not found in database");
 	        }
 	        purchase.setUser(user);
-	        // 3. Now save
+	     
 	        purchaseRepository.save(purchase);
 	    }
 

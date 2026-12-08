@@ -1,5 +1,6 @@
 package com.org.Repository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -14,5 +15,12 @@ public interface LeaveRepository extends JpaRepository<Leave, Long> {
 
 	@Query("SELECT l FROM Leave l WHERE l.user.user_id = :userId")
     List<Leave> findByUserId(@Param("userId") Long userId);
+
+	@Query("SELECT COUNT(l) > 0 FROM Leave l WHERE l.user.user_id = :userId " +
+		       "AND l.status <> 'REJECTED' " +
+		       "AND l.startDate <= :endDate AND l.endDate >= :startDate")
+		boolean existsOverlappingLeave(@Param("userId") Long userId, 
+		                               @Param("startDate") LocalDate startDate, 
+		                               @Param("endDate") LocalDate endDate);
 
 }

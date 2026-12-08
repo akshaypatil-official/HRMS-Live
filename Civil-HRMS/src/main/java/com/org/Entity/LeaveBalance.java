@@ -1,5 +1,7 @@
 package com.org.Entity;
 
+import java.time.LocalDate;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -42,6 +44,11 @@ public class LeaveBalance {
 	    @Column(name = "closing_balance")
 	    private Double closingBalance = 0.0;
 
+	    @Column(name = "credited_date")
+	    private LocalDate creditedDate;
+	    
+	    private LocalDate expiryDate;
+	    
 	    
 	    @PrePersist
 	    @PreUpdate
@@ -112,6 +119,22 @@ public class LeaveBalance {
 	    public void setClosingBalance(Double closingBalance) {
 	        this.closingBalance = closingBalance;
 	    }
+
+		public LocalDate getCreditedDate() {
+			return creditedDate;
+		}
+
+		public void setCreditedDate(LocalDate creditedDate) {
+			this.creditedDate = creditedDate;
+		}
+
+		public LocalDate getExpiryDate() {
+			return expiryDate;
+		}
+
+		public void setExpiryDate(LocalDate expiryDate) {
+			this.expiryDate = expiryDate;
+		}
 
 		
 }

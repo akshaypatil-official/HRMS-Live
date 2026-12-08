@@ -15,6 +15,6 @@ public interface EmployeeService {
 	User getUserById(Long user_id);
 
 
-	void updateEmployee(Long user_id, User user);
+	void updateEmployee(Long user_id, User user, Long roleId);
 	
 }

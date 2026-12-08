@@ -56,5 +56,10 @@ public class UserRegistrationController {
 	        return "redirect:/employees";
 	    }
     
+	    @GetMapping("/")
+	    public String home() {
+	       
+	        return "redirect:/timesheets"; 
+	    }
 	   
 }

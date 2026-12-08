@@ -21,4 +21,6 @@ public interface LeaveBalanceRepository extends JpaRepository<LeaveBalance, Long
 	 
 	 Optional<LeaveBalance> findByEmployeeAndLeaveType(User employee, String leaveType);
 	 
+	 List<LeaveBalance> findByLeaveTypeIgnoreCase(String string);
+	 
 }

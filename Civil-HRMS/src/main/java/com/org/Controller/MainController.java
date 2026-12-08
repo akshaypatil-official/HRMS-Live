@@ -24,7 +24,7 @@ public class MainController {
 	
     @GetMapping("/login")
     public String showLoginPage() {
-        return "login"; // तुमच्या templates फोल्डरमधील login.html फाईलचे नाव (एक्सटेंशनशिवाय)
+        return "login"; 
     }
 
     @PostMapping("/login")

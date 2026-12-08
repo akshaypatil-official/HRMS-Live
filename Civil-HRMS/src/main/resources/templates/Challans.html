@@ -43,7 +43,7 @@
 					class="dropbtn">Leave</a>
 					<div class="dropdown-content">
 						<a th:href="@{/leave}"
-							sec:authorize="hasAnyAuthority('admin', 'hr')">Leave DashBoard</a>
+							sec:authorize="hasAnyAuthority('admin', 'hr', 'senior_engineer', 'senior_accountant')">Leave DashBoard</a>
 						<a th:href="@{/leaveform}">Applied Leave</a>
 					</div></li>
 				<li><a th:href="@{/profile}">My Profile</a></li>

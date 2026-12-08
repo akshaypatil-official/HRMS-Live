@@ -43,7 +43,6 @@ public class EmployeeLeaveController{
         balances.put("PL", 15);
     }
 
-    // 2. Fixed Constructor: Removed 'void' and matched the class name
     public EmployeeLeaveController(LeaveService leaveService, UserService userService,LeaveRepository leaveRepo) {
         this.leaveService = leaveService;
         this.userService = userService;
@@ -55,7 +54,6 @@ public class EmployeeLeaveController{
         Long loggedInUserId = null;
         String fullName = "";
 
-        // 1. Get logged-in user details (ID and Full Name)
         if (principal != null) {
             User emp = userService.getUserByEmail(principal.getName());
             if (emp != null) {
@@ -77,17 +75,15 @@ public class EmployeeLeaveController{
             loggedInUserId = (Long) session.getAttribute("userId");
         }
 
-        // 2. Fetch mapped leave counts for the 5 summary cards
         if (loggedInUserId != null) {
             LeaveBalanceSummaryDTO summary = leaveService.getLeaveSummaryForEmployee(loggedInUserId);
             model.addAttribute("leaveBalance", summary);
             
-            // NEW: Fetch only the logged-in user's leave applications from database
             List<Leave> personalLeaves = leaveService.getLeavesByUserId(loggedInUserId);
             model.addAttribute("personalLeaves", personalLeaves);
         } else {
             model.addAttribute("leaveBalance", new LeaveBalanceSummaryDTO());
-            model.addAttribute("personalLeaves", new ArrayList<>()); // Empty list if no user session
+            model.addAttribute("personalLeaves", new ArrayList<>()); 
         }
 
         model.addAttribute("leaveRequest", new Object());
@@ -108,11 +104,10 @@ public class EmployeeLeaveController{
             @RequestParam(value = "userId", required = false) Long userId,          
             @RequestParam(value = "timesheetId", required = false) Long timesheetId,
             HttpSession session,
-            Principal principal, // २. येथे Principal पॅरामीटर जोडला आहे
+            Principal principal, 
             RedirectAttributes redirectAttributes) {
 
         try {
-            // ३. लॉगिन सेशन किंवा Principal मधून युजरची ID काढणे
         	User loggedInUser = (User) session.getAttribute("loggedInUser");
         	if (loggedInUser != null) {
         	    userId = loggedInUser.getUser_id();
@@ -122,7 +117,6 @@ public class EmployeeLeaveController{
         	        userId = currentUser.getUser_id();
         	    }
         	}
-
             leaveService.saveLeaveApplication(
                 employeeName.trim(), leaveType, fromDateStr, toDateStr, totalDays, leaveReason, userId, timesheetId
             );
@@ -131,28 +125,22 @@ public class EmployeeLeaveController{
             e.printStackTrace();
             redirectAttributes.addFlashAttribute("errorMessage", "Error submitting leave: " + e.getMessage());
         }
-
         return "redirect:/leaveform"; 
     }
+ 
     
     @DeleteMapping("leaves/{id}")
     public ResponseEntity<?> cancelLeave(@PathVariable Long id, Principal principal, HttpSession session) {
-        // 1. Check if the leave application exists
         Optional<Leave> leaveOptional = leaveRepo.findById(id);
         if (leaveOptional.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("success", false, "message", "Leave record not found."));
         }
-
         Leave leave = leaveOptional.get();
-
-        // 2. Security Check: Only allow deletion if the status is strictly Pending
         if (leave.getStatus() == null || !leave.getStatus().equalsIgnoreCase("Pending")) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("success", false, "message", "Only pending leave requests can be cancelled."));
         }
-
-        // 3. Execute database deletion
         try {
         	leaveRepo.delete(leave);
             return ResponseEntity.ok(Map.of("success", true, "message", "Leave application cancelled successfully."));
@@ -162,11 +150,10 @@ public class EmployeeLeaveController{
         }
     }
     
+    
     @GetMapping("/search-employee-leaves")
     public ResponseEntity<?> searchEmployeeData(@RequestParam("name") String name) {
         Map<String, Object> response = new HashMap<>();
-        
-        // 1. Find user by typing parameter matching first name strings
         Optional<User> userOpt = userService.findByFirstNameOrLastName(name);
         
         if (userOpt.isEmpty()) {
@@ -178,17 +165,11 @@ public class EmployeeLeaveController{
         User user = userOpt.get();
         Long userId = user.getUser_id();
         
-        // Construct full display name cleanly
         String lastNameStr = user.getLastName() != null ? user.getLastName().trim() : "";
         String fullEmployeeName = (user.getFirstName().trim() + " " + lastNameStr).trim();
 
-        // 2. Fetch live metric balances for the 5 dashboard UI cards
         LeaveBalanceSummaryDTO summary = leaveService.getLeaveSummaryForEmployee(userId);
-        
-        // 3. Fetch all applied leaves history list for the layout table matching this user
         List<Leave> appliedLeaves = leaveService.getLeavesByUserId(userId);
-
-        // 4. Return combined package back to the frontend fetch agent
         response.put("success", true);
         response.put("employeeName", fullEmployeeName);
         response.put("balances", summary);
