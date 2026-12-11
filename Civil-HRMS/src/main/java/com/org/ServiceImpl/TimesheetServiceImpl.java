@@ -102,21 +102,21 @@ public class TimesheetServiceImpl implements TimesheetService{
          }
          boolean isHRUser = user.getRoles() != null && user.getRoles().stream()
                  .anyMatch(role -> "HR".equalsIgnoreCase(role.getName()));
-
          if (isHRUser) {
              throw new RuntimeException("HR रोलसाठी टाईमशीट/अटेंडन्स भरण्याची परवानगी नाही.");
          }
-
-         LocalDate today = LocalDate.now();
-         boolean isSunday = (today.getDayOfWeek() == DayOfWeek.SUNDAY); 
+         LocalDate today = (timesheet.getDate() != null) ? timesheet.getDate() : LocalDate.now();
+         boolean isSunday = (today.getDayOfWeek() == DayOfWeek.SUNDAY);
          List<Timesheet> existingRows = timesheetRepo.findByUserAndDate(user, today);
-
          if (!existingRows.isEmpty()) {
+           
              Timesheet existingRecord = existingRows.get(0);
 
-             if (timesheet.getTimeOut() != null) {
-                 boolean isFirstCheckout = (existingRecord.getTimeOut() == null);
+             if (timesheet.getStatus() != null) {
+                 existingRecord.setStatus(timesheet.getStatus());
+             }
 
+             if (timesheet.getTimeOut() != null) {
                  existingRecord.setTimeOut(timesheet.getTimeOut());
                  existingRecord.setOutPhoto(timesheet.getOutPhoto());
 
@@ -132,13 +132,8 @@ public class TimesheetServiceImpl implements TimesheetService{
                      existingRecord.setNightStatus("half night");
                  } else if (isFullNight) {
                      existingRecord.setNightStatus("full night");
-                 } else if (checkout.isBefore(deadline3PM)) {
+                 } else if (checkout.isBefore(deadline3PM) && !"Comp Off".equalsIgnoreCase(existingRecord.getStatus())) {
                      existingRecord.setStatus("Half Day");
-                 }
-                 if (isSunday && isFirstCheckout) {
-                     
-                     double compOffToAdd = checkout.isBefore(deadline3PM) ? 0.5 : 1.0;
-                     addCompOffToUser(user, compOffToAdd);
                  }
              }
 
@@ -151,11 +146,10 @@ public class TimesheetServiceImpl implements TimesheetService{
              if (timesheet.getNightStatus() != null) {
                  existingRecord.setNightStatus(timesheet.getNightStatus());
              }
-             if (timesheet.getStatus() != null) {
-                 existingRecord.setStatus(timesheet.getStatus());
-             }
 
-             timesheetRepo.save(existingRecord);
+             Timesheet savedRecord = timesheetRepo.save(existingRecord);
+
+             checkAndAddSundayCompOff(user, today, savedRecord.getStatus(), savedRecord.getTimeOut());
 
          } else {
              timesheet.setUser(user);
@@ -172,49 +166,67 @@ public class TimesheetServiceImpl implements TimesheetService{
                  timesheet.setNightTimeIn(null);
                  timesheet.setNightTimeOut(null);
              }
-             timesheetRepo.save(timesheet);
+
+             Timesheet savedRecord = timesheetRepo.save(timesheet);
+             checkAndAddSundayCompOff(user, today, savedRecord.getStatus(), savedRecord.getTimeOut());
          }
      }
-     private void addCompOffToUser(User user, double days) {
- 	    LocalDate today = LocalDate.now();
- 	    LocalDate expiryDate = today.plusMonths(1); 
+     
+     @Override
+     @Transactional
+     public void updateTimesheet(Timesheet timesheet) {
+         Timesheet existingTimesheet = timesheetRepo.findById(timesheet.getId())
+                 .orElseThrow(() -> new IllegalArgumentException("Timesheet not found with ID: " + timesheet.getId()));
 
- 	    LeaveBalance compOffRecord = leaveBalanceRepo.findByEmployeeAndLeaveType(user, "Comp Off")
- 	            .orElse(null);
+         existingTimesheet.setDate(timesheet.getDate());
+         existingTimesheet.setLocation(timesheet.getLocation());
+         existingTimesheet.setStatus(timesheet.getStatus());
+         existingTimesheet.setTimeIn(timesheet.getTimeIn());
+         existingTimesheet.setTimeOut(timesheet.getTimeOut());
+         existingTimesheet.setNightTimeIn(timesheet.getNightTimeIn());
+         existingTimesheet.setNightTimeOut(timesheet.getNightTimeOut());
+         existingTimesheet.setNightStatus(timesheet.getNightStatus());
 
- 	    if (compOffRecord == null) {
- 	        compOffRecord = new LeaveBalance();
- 	        compOffRecord.setEmployee(user); 
- 	        compOffRecord.setLeaveType("Comp Off");
- 	        compOffRecord.setOpeningBalance(0.0);
- 	        compOffRecord.setLeaveCredited(days);
- 	        compOffRecord.setLeaveUsed(0.0);
- 	        compOffRecord.setClosingBalance(days);
- 	        compOffRecord.setCreditedDate(today);
- 	        compOffRecord.setExpiryDate(expiryDate);
- 	    } else {
- 	        boolean isExpired = compOffRecord.getExpiryDate() != null 
- 	                            && compOffRecord.getExpiryDate().isBefore(today);
+         if (timesheet.getUser() != null) {
+             existingTimesheet.setUser(timesheet.getUser());
+         }
+         Timesheet savedTimesheet = timesheetRepo.save(existingTimesheet);
 
- 	        if (isExpired) {
- 	            compOffRecord.setOpeningBalance(0.0);
- 	            compOffRecord.setLeaveCredited(days);
- 	            compOffRecord.setLeaveUsed(0.0);
- 	            compOffRecord.setClosingBalance(days);
- 	        } else {
- 	            double currentCredited = compOffRecord.getLeaveCredited() != null ? compOffRecord.getLeaveCredited() : 0.0;
- 	            double currentClosing = compOffRecord.getClosingBalance() != null ? compOffRecord.getClosingBalance() : 0.0;
+         checkAndAddSundayCompOff(
+                 savedTimesheet.getUser(), 
+                 savedTimesheet.getDate(), 
+                 savedTimesheet.getStatus(), 
+                 savedTimesheet.getTimeOut()
+         );
+     }
+     private void checkAndAddSundayCompOff(User user, LocalDate workDate, String status, LocalTime timeOut) {
+         if (user == null || workDate == null || status == null) {
+             return;
+         }
+         boolean isSunday = (workDate.getDayOfWeek() == DayOfWeek.SUNDAY);
+         boolean isCompOffStatus = "Comp Off".equalsIgnoreCase(status.trim());
+         if (isSunday && isCompOffStatus) {
+             boolean alreadyCredited = leaveBalanceRepo.existsCompOffForDate(user.getUser_id(), workDate);
 
- 	            compOffRecord.setLeaveCredited(currentCredited + days);
- 	            compOffRecord.setClosingBalance(currentClosing + days);
- 	        }
- 	        compOffRecord.setCreditedDate(today);
- 	        compOffRecord.setExpiryDate(expiryDate);
- 	    }
-
- 	    leaveBalanceRepo.save(compOffRecord);
- 	}
-
+             if (!alreadyCredited) {
+                 LocalTime deadline3PM = LocalTime.of(15, 0);
+                 double compOffToAdd = (timeOut != null && timeOut.isBefore(deadline3PM)) ? 0.5 : 1.0;
+                 addCompOffToUser(user, workDate, compOffToAdd);
+             }
+         }
+     }
+     private void addCompOffToUser(User user, LocalDate workDate, double days) {
+         LeaveBalance compOffRecord = new LeaveBalance();
+         compOffRecord.setEmployee(user);
+         compOffRecord.setLeaveType("Comp Off");
+         compOffRecord.setOpeningBalance(0.0);
+         compOffRecord.setLeaveCredited(days);
+         compOffRecord.setLeaveUsed(0.0);
+         compOffRecord.setClosingBalance(days);
+         compOffRecord.setCreditedDate(workDate);
+         compOffRecord.setExpiryDate(workDate.plusMonths(1)); 
+         leaveBalanceRepo.save(compOffRecord);
+     }
 
 		@Override
 		public List<Timesheet> findAll() {
@@ -239,28 +251,6 @@ public class TimesheetServiceImpl implements TimesheetService{
 	      
 	        return timesheetRepo.findByUserAndMonth(userId, year, month);
 	    }
-
-		@Override
-		@Transactional 
-		public void updateTimesheet(Timesheet timesheet) {
-		    Timesheet existingTimesheet = timesheetRepo.findById(timesheet.getId())
-		            .orElseThrow(() -> new IllegalArgumentException("Timesheet not found with ID: " + timesheet.getId()));
-		  
-		    existingTimesheet.setDate(timesheet.getDate());
-		    existingTimesheet.setLocation(timesheet.getLocation());
-		    existingTimesheet.setStatus(timesheet.getStatus());
-		    existingTimesheet.setTimeIn(timesheet.getTimeIn());
-		    existingTimesheet.setTimeOut(timesheet.getTimeOut());
-		    existingTimesheet.setNightTimeIn(timesheet.getNightTimeIn());
-		    existingTimesheet.setNightTimeOut(timesheet.getNightTimeOut());
-		    existingTimesheet.setNightStatus(timesheet.getNightStatus());
-		
-		    if (timesheet.getUser() != null) {
-		        existingTimesheet.setUser(timesheet.getUser());
-		    }
-
-		    timesheetRepo.save(existingTimesheet);
-		}
 
 		@Override
 		public Timesheet getTimesheetById(Long id) {

@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.security.Principal;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,10 +25,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.org.Entity.Leave;
 import com.org.Entity.Timesheet;
 import com.org.Entity.User;
 import com.org.Excel.AttendanceSummaryExcelExporter;
 import com.org.Excel.TimesheetExcelExporter;
+import com.org.Repository.LeaveRepository;
 import com.org.Service.TimesheetService;
 import com.org.Service.UserService;
 
@@ -40,13 +43,14 @@ public class TimesheetController {
 
 	
 	private final TimesheetService timesheetService;
-	
-	private final UserService userService;
+	 public final LeaveRepository leaveRepository;
+		private final UserService userService;
 
-    TimesheetController(TimesheetService timesheetService, UserService userService) {
-        this.timesheetService = timesheetService;
-        this.userService = userService;
-    }
+	    TimesheetController(TimesheetService timesheetService, UserService userService, LeaveRepository leaveRepository) {
+	        this.timesheetService = timesheetService;
+	        this.userService = userService;
+	        this.leaveRepository = leaveRepository;
+	    }
 	
     @GetMapping
     public String showTimesheetPage(
@@ -71,6 +75,11 @@ public class TimesheetController {
         
         Page<Timesheet> timesheetPage = timesheetService.getTimesheetsByUser(principal.getName(), pageable);
         
+        List<Leave> pendingLeaves = (user != null) 
+                ? leaveRepository.findByUserAndStatus(user, "Pending") 
+                : Collections.emptyList();
+
+        model.addAttribute("pendingLeaves", pendingLeaves);
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", timesheetPage.getTotalPages());
         model.addAttribute("timesheets", timesheetPage.getContent());
@@ -79,6 +88,7 @@ public class TimesheetController {
         
         return "Timesheet";
     }
+
 
     @PostMapping("/save")
     public String saveTimesheet(@ModelAttribute("timesheet") Timesheet timesheet, Principal principal) {

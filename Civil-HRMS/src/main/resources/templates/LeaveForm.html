@@ -580,77 +580,9 @@ async function deleteRow(leaveId) {
     } 
 }
 </script>
-<!-- <script>
-document.getElementById("leaveSearchInput").addEventListener("keydown", async function(event) {
-    // Execute search exclusively when the Admin hits 'Enter'
-    if (event.key === "Enter") {
-        event.preventDefault();
-        const searchVal = this.value.trim();
-        
-        if(!searchVal) return;
-
-        try {
-            const response = await fetch(`/search-employee-leaves?name=${encodeURIComponent(searchVal)}`);
-            if (!response.ok) {
-                alert("Employee not found.");
-                return;
-            }
-            
-            const resData = await response.json();
-            
-            // 1. DYNAMICALLY RE-POPULATE THE 5 CARDS ON SCREEN
-            document.getElementById("sickBalance").innerText = resData.balances.sickLeave || 0;
-            document.getElementById("specialBalance").innerText = resData.balances.specialLeave || 0;
-            document.getElementById("compOffBalance").innerText = resData.balances.compOff || 0;
-            document.getElementById("earnedBalance").innerText = resData.balances.earnedLeave || 0;
-            document.getElementById("paternityBalance").innerText = resData.balances.paternityLeave || 0;
-
-            // 2. DYNAMICALLY RE-BUILD THE LEAVES TABLE BODY ROWS
-            const tbody = document.getElementById("leaveTableBody");
-            tbody.innerHTML = ""; // Clear existing records safely
-
-            if (resData.leaves.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted">No leave applications found for this employee.</td></tr>`;
-                return;
-            }
-
-            resData.leaves.forEach(leave => {
-                const statusLower = leave.status.toLowerCase();
-                let badgeClass = "bg-secondary text-white";
-                if(statusLower === 'approved') badgeClass = "bg-success text-white";
-                if(statusLower === 'pending') badgeClass = "bg-warning text-dark";
-                if(statusLower === 'rejected') badgeClass = "bg-danger text-white";
-
-                const actionCell = statusLower === 'pending' 
-                    ? `<button class="btn btn-danger btn-sm delete-btn" onclick="deleteRow(${leave.id})">Cancel</button>`
-                    : `<span class="text-muted small">-</span>`;
-
-                const tr = document.createElement("tr");
-                tr.id = `row-${leave.id}`;
-                tr.innerHTML = `
-                    <td>${resData.employeeName}</td>
-                    <td>${leave.leaveType}</td>
-                    <td>${leave.startDate}</td>
-                    <td>${leave.endDate}</td>
-                    <td>${leave.totalDays}</td>
-                    <td>${leave.reason || ''}</td>
-                    <td><span class="badge ${badgeClass}">${leave.status}</span></td>
-                    <td class="text-center">${actionCell}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-
-        } catch (error) {
-            console.error("Search API error:", error);
-            alert("Error retrieving employee profile data records.");
-        }
-    }
-});
-</script> -->
 <script>
 
 var table;
-
 $(document).ready(function () {
 
     // 1. Initialize DataTable
@@ -681,7 +613,6 @@ $(document).ready(function () {
     });
 
 
-    // 2. HTML Escape Function
     function escapeHtml(value) {
 
         return String(value ?? '').replace(/[&<>"']/g, function (char) {
@@ -698,8 +629,6 @@ $(document).ready(function () {
 
     }
 
-
-    // 3. Format Date (yyyy-MM-dd to dd-MM-yyyy)
     function formatDate(dateValue) {
 
         if (!dateValue) return '';
@@ -714,8 +643,6 @@ $(document).ready(function () {
         return date;
     }
 
-
-    // 4. Employee Search - Enter Button
     const searchInput = document.getElementById("leaveSearchInput");
 
     if (searchInput) {
@@ -794,7 +721,6 @@ $(document).ready(function () {
                             ${escapeHtml(leave.status)}
                         </span>
                     `;
-
 
                     // 8. Action Column
                     let actionCell = "";
@@ -897,7 +823,6 @@ $(document).ready(function () {
     }
 
 });
-
 
 </script>
 </html>

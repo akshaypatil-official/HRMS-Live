@@ -31,7 +31,15 @@ public class SecurityConfiguration {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            .csrf(csrf -> csrf.ignoringRequestMatchers("/material-ledger/**"))
+            // 1. Duplicate Tab आणि API calls मुळे येणारा 403 CSRF एरर कायमचा काढण्यासाठी:
+            .csrf(csrf -> csrf.ignoringRequestMatchers(
+                    "/material-ledger/**",
+                    "/api/**",
+                    "/timesheets/**",
+                    "/dprform/**",
+                    "/save-kra-kpi"
+            ))
+
             .addFilterBefore(new OncePerRequestFilter() {
                 @Override
                 protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
@@ -69,15 +77,21 @@ public class SecurityConfiguration {
 
             .authorizeHttpRequests((requests) -> requests
                     .requestMatchers("/", "/css/**", "/js/**", "/images/**", "/favicon.ico", "/error", "/login", "/force-logout").permitAll()
-                    .requestMatchers("/material-ledger/**").authenticated()
+                    .requestMatchers("/material-ledger/**", "/api/**", "/dprform", "/timesheets/**", "/KRA-Assignment", "/save-kra-kpi").authenticated()
                     .requestMatchers("/employees").hasAnyAuthority("admin", "manager", "hr")
-                    .requestMatchers("/actuator/**").permitAll()
                     .anyRequest().authenticated())
 
             .formLogin((form) -> form
                     .loginPage("/login")
                     .defaultSuccessUrl("/timesheets", true)
                     .permitAll())
+
+            // 2. जरी कधीही 403 Forbidden एरर आलाच, तरी Whitelabel Page न दाखवता थेट Login पेजवर पाठवेल
+            .exceptionHandling(ex -> ex
+                    .accessDeniedHandler((request, response, accessDeniedException) -> {
+                        response.sendRedirect(request.getContextPath() + "/login?sessionExpired=true");
+                    })
+            )
 
             .logout(logout -> logout
                     .logoutUrl("/logout")

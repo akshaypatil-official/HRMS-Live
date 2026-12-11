@@ -24,8 +24,6 @@ public interface LeaveService {
 	
 	Object getAllLeaveRequests();
 	
-	void updateLeaveStatus(Long leaveId, String status);
-	
 	List<Leave> getLeavesByUserId(Long loggedInUserId);
 	
 	void updateLeaveStatusAndSync(Long leaveId, String action, String name);

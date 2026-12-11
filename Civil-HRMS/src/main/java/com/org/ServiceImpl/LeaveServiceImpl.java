@@ -120,14 +120,17 @@ public class LeaveServiceImpl implements LeaveService{
         if (loggedInUserId == null) {
             return summary;
         }
+
         List<LeaveBalance> balances = leaveBalanceRepository.findAllByEmployeeId(loggedInUserId);
+        LocalDate today = LocalDate.now();
+        double totalCompOff = 0.0;
 
         for (LeaveBalance lb : balances) {
             if (lb.getLeaveType() == null || lb.getClosingBalance() == null) {
                 continue;
             }
 
-            switch (lb.getLeaveType()) {
+            switch (lb.getLeaveType().trim()) {
                 case "Sick":
                     summary.setSickLeave(lb.getClosingBalance());
                     break;
@@ -135,7 +138,10 @@ public class LeaveServiceImpl implements LeaveService{
                     summary.setSpecialLeave(lb.getClosingBalance());
                     break;
                 case "Comp Off":
-                    summary.setCompOff(lb.getClosingBalance());
+                 
+                    if (lb.getExpiryDate() == null || !lb.getExpiryDate().isBefore(today)) {
+                        totalCompOff += lb.getClosingBalance();
+                    }
                     break;
                 case "Earned":
                     summary.setEarnedLeave(lb.getClosingBalance());
@@ -146,8 +152,10 @@ public class LeaveServiceImpl implements LeaveService{
             }
         }
 
+        summary.setCompOff(totalCompOff);
         return summary;
     }
+
 
     @Override
     @Transactional
@@ -215,41 +223,6 @@ public class LeaveServiceImpl implements LeaveService{
     }
 	
 	@Override
-	@Transactional
-	public void updateLeaveStatus(Long leaveId, String status) {
-	   
-	    Leave leaveRequest = leaveRepository.findById(leaveId)
-	            .orElseThrow(() -> new RuntimeException("Leave application record not found with ID: " + leaveId));
-
-	    if (!"PENDING".equalsIgnoreCase(leaveRequest.getStatus())) {
-	        throw new IllegalStateException("This leave request has already been finalized as: " + leaveRequest.getStatus());
-	    }
-	    if ("APPROVED".equalsIgnoreCase(status)) {
-	        User employee = leaveRequest.getUser();
-	        String appliedLeaveType = leaveRequest.getLeaveType(); 
-	        double requestedDays = leaveRequest.getTotalDays();
-
-	        LeaveBalance balance = leaveBalanceRepository.findByEmployee_User_idAndLeaveType(employee.getUser_id(), appliedLeaveType)
-	                .orElseThrow(() -> new RuntimeException("No leave allocation account found for '" + appliedLeaveType + "' for this employee."));
-
-	        double open = balance.getOpeningBalance() != null ? balance.getOpeningBalance() : 0.0;
-	        double credited = balance.getLeaveCredited() != null ? balance.getLeaveCredited() : 0.0;
-	        double used = balance.getLeaveUsed() != null ? balance.getLeaveUsed() : 0.0;
-	        double currentlyAvailable = (open + credited) - used;
-
-	        if (currentlyAvailable < requestedDays) {
-	            throw new IllegalArgumentException("Deduction failed! Employee has only " + currentlyAvailable + " days left for " + appliedLeaveType);
-	        }
-
-	        balance.setLeaveUsed(used + requestedDays);
-	        leaveBalanceRepository.save(balance);
-	    }
-	    leaveRequest.setStatus(status.toUpperCase());
-	    leaveRepository.save(leaveRequest);
-	}
-
-
-	@Override
 	public List<Leave> getLeavesByUserId(Long loggedInUserId) {
 	    if (loggedInUserId == null) {
 	        return new ArrayList<>();
@@ -259,82 +232,106 @@ public class LeaveServiceImpl implements LeaveService{
 	    return leaves;
 	}
 
-	 @Override
-	 @Transactional
-	 public void updateLeaveStatusAndSync(Long leaveId, String action, String loggedInUsername) {
-	    
-	     Leave leave = leaveRepository.findById(leaveId)
-	         .orElseThrow(() -> new RuntimeException("Leave request not found"));
-	     
-	     User adminUser = userRepository.findByEmail(loggedInUsername);
+	@Override
+	@Transactional
+	public void updateLeaveStatusAndSync(Long leaveId, String action, String loggedInUsername) {
 
-	     if (adminUser == null) {
-	         throw new RuntimeException("Admin user not found with email: " + loggedInUsername);
-	     }
-	     
-	     String adminFullName = adminUser.getFirstName() + " " + adminUser.getLastName();
-	     
-	     leave.setApprovedByName(adminFullName);
-	     leave.setApprovedDate(LocalDate.now());
+	    Leave leave = leaveRepository.findById(leaveId)
+	            .orElseThrow(() -> new RuntimeException("Leave request not found"));
 
-	     if ("APPROVE".equalsIgnoreCase(action)) {
-	    	    leave.setStatus("APPROVED");
-	    	    double totalLeaveDaysRequested = (double) leave.getTotalDays();
+	    User adminUser = userRepository.findByEmail(loggedInUsername);
+	    if (adminUser == null) {
+	        throw new RuntimeException("Admin user not found with email: " + loggedInUsername);
+	    }
 
-	    	    LeaveBalance balance = leaveBalanceRepository.findByEmployeeAndLeaveType(leave.getUser(), leave.getLeaveType())
-	    	            .orElseThrow(() -> new RuntimeException("Employee balance records not found for this leave type"));
+	    String adminFullName = adminUser.getFirstName() + " " + adminUser.getLastName();
+	    leave.setApprovedByName(adminFullName);
+	    leave.setApprovedDate(LocalDate.now());
 
-	    	    String timesheetStatus = "Leave";
-	    	    String actualLeaveType = leave.getLeaveType();
+	    if ("APPROVE".equalsIgnoreCase(action) || "APPROVED".equalsIgnoreCase(action)) {
 
-	    	    if (balance.getClosingBalance() < totalLeaveDaysRequested) {
-	    	        timesheetStatus = "Absent";
-	    	        actualLeaveType = "UNPAID_LEAVE";
-	    	    }
+	        if ("APPROVED".equalsIgnoreCase(leave.getStatus())) {
+	            throw new IllegalStateException("This leave is already approved.");
+	        }
+	        leave.setStatus("APPROVED");
+	        double totalLeaveDaysRequested = (double) leave.getTotalDays();
+	        String cleanLeaveType = leave.getLeaveType() != null ? leave.getLeaveType().trim() : "";
+	        boolean isCompOff = "Comp Off".equalsIgnoreCase(cleanLeaveType) || "Com Off".equalsIgnoreCase(cleanLeaveType);
+	        LocalDate today = LocalDate.now();
 
-	    	    LocalDate startDate = leave.getStartDate();
-	    	    int actualLeaveDaysCount = 0;
+	        List<LeaveBalance> balanceList = leaveBalanceRepository
+	                .findAllByEmployeeAndLeaveTypeOrderByExpiry(leave.getUser(), cleanLeaveType);
 
-	    	    for (int i = 0; i < totalLeaveDaysRequested; i++) {
-	    	        LocalDate currentDate = startDate.plusDays(i);
+	        if (balanceList == null || balanceList.isEmpty()) {
+	            throw new RuntimeException("Employee balance records not found for: " + cleanLeaveType);
+	        }
+	        List<LeaveBalance> validBalances = new ArrayList<>();
+	        double totalAvailableBalance = 0.0;
 
-	    	        if (currentDate.getDayOfWeek() == DayOfWeek.SUNDAY) {
-	    	            continue;
-	    	        }
+	        for (LeaveBalance lb : balanceList) {
+	            if (isCompOff && lb.getExpiryDate() != null && lb.getExpiryDate().isBefore(today)) {
+	                continue; 
+	            }
+	            if (lb.getClosingBalance() != null && lb.getClosingBalance() > 0) {
+	                validBalances.add(lb);
+	                totalAvailableBalance += lb.getClosingBalance();
+	            }
+	        }
+	        String timesheetStatus = "Leave";
+	        String actualLeaveType = cleanLeaveType;
 
-	    	        List<Timesheet> existingTimesheets = timesheetRepository.findByUserAndDate(leave.getUser(), currentDate);
+	        if (totalAvailableBalance < totalLeaveDaysRequested) {
+	            timesheetStatus = "Absent";
+	            actualLeaveType = "UNPAID_LEAVE";
+	        }
+	        LocalDate startDate = leave.getStartDate();
+	        int actualLeaveDaysCount = 0;
 
-	    	        Timesheet timesheet;
-	    	        if (existingTimesheets != null && !existingTimesheets.isEmpty()) {
-	    	          
-	    	            timesheet = existingTimesheets.get(0);
-	    	        } else {
-	    	            
-	    	            timesheet = new Timesheet();
-	    	            timesheet.setUser(leave.getUser());
-	    	            timesheet.setDate(currentDate);
-	    	        }
+	        for (int i = 0; i < totalLeaveDaysRequested; i++) {
+	            LocalDate currentDate = startDate.plusDays(i);
 
-	    	        timesheet.setStatus(timesheetStatus);
-	    	        timesheet.setLeaveType(actualLeaveType);
-	    	        timesheetRepository.save(timesheet);
+	            if (currentDate.getDayOfWeek() == DayOfWeek.SUNDAY) {
+	                continue;
+	            }
+	            List<Timesheet> existingTimesheets = timesheetRepository.findByUserAndDate(leave.getUser(), currentDate);
 
-	    	        actualLeaveDaysCount++;
-	    	    }
+	            Timesheet timesheet;
+	            if (existingTimesheets != null && !existingTimesheets.isEmpty()) {
+	                timesheet = existingTimesheets.get(0);
+	            } else {
+	                timesheet = new Timesheet();
+	                timesheet.setUser(leave.getUser());
+	                timesheet.setDate(currentDate);
+	            }
+	            timesheet.setStatus(timesheetStatus);
+	            timesheet.setLeaveType(actualLeaveType);
+	            timesheetRepository.save(timesheet);
 
-	    	    if ("Leave".equals(timesheetStatus)) {
-	    	        balance.setLeaveUsed(balance.getLeaveUsed() + actualLeaveDaysCount);
-	    	        balance.setClosingBalance(balance.getClosingBalance() - actualLeaveDaysCount);
-	    	        leaveBalanceRepository.save(balance);
-	    	    }
-	
-	     } else if ("REJECT".equalsIgnoreCase(action) || "REJECTED".equalsIgnoreCase(action)) {
-	         
-	         leave.setStatus("REJECTED");
-	     } else {
-	         throw new IllegalArgumentException("Invalid action: " + action);
-	     }
-	     leaveRepository.save(leave);
-	 }
+	            actualLeaveDaysCount++;
+	        }
+	        if ("Leave".equals(timesheetStatus) && actualLeaveDaysCount > 0) {
+	            double remainingToDeduct = actualLeaveDaysCount;
+
+	            for (LeaveBalance lb : validBalances) {
+	                if (remainingToDeduct <= 0) break;
+
+	                double rowClosing = lb.getClosingBalance();
+	                double rowUsed = lb.getLeaveUsed() != null ? lb.getLeaveUsed() : 0.0;
+	                double deductFromRow = Math.min(rowClosing, remainingToDeduct);
+
+	                lb.setLeaveUsed(rowUsed + deductFromRow);
+	                lb.setClosingBalance(rowClosing - deductFromRow);
+	                leaveBalanceRepository.save(lb);
+
+	                remainingToDeduct -= deductFromRow;
+	            }
+	        }
+	    } else if ("REJECT".equalsIgnoreCase(action) || "REJECTED".equalsIgnoreCase(action)) {
+	        leave.setStatus("REJECTED");
+	    } else {
+	        throw new IllegalArgumentException("Invalid action: " + action);
+	    }
+	    leaveRepository.save(leave);
+	}
 
 }

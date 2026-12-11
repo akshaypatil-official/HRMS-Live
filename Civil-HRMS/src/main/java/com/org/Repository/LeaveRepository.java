@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.org.Entity.Leave;
+import com.org.Entity.User;
 
 public interface LeaveRepository extends JpaRepository<Leave, Long> {
 	
@@ -22,5 +23,7 @@ public interface LeaveRepository extends JpaRepository<Leave, Long> {
 		boolean existsOverlappingLeave(@Param("userId") Long userId, 
 		                               @Param("startDate") LocalDate startDate, 
 		                               @Param("endDate") LocalDate endDate);
+
+	List<Leave> findByUserAndStatus(User user, String string);
 
 }
