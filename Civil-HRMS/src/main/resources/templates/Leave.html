@@ -396,7 +396,9 @@ body {
                     <td th:text="${leave.startDate}">2026-11-15</td>
                     <td th:text="${leave.endDate}">2026-11-18</td>
                     <td class="text-center fw-bold" th:text="${leave.totalDays}">3</td>
-                    <td th:text="${leave.reason}">Medical checkup</td>
+                     <td th:text="${leave.reason}" 
+                    style="min-width: 250px; max-width: 300px; white-space: normal; word-wrap: break-word;">
+                </td>
                     <td>
                         <!-- Status Badges Rendering Logic -->
                         <span th:if="${leave.status == 'PENDING'}" class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>Pending</span>
@@ -422,9 +424,7 @@ body {
                                 </button>
                             </form>
                         </div>
-                       <span th:unless="${leave.status == 'PENDING'}" class="text-muted small fst-italic"> [[${leave.approvedByName != null ? leave.approvedByName : 'System'}]] 
- 
-</span>
+                       <span th:unless="${leave.status == 'PENDING'}" class="text-muted small fst-italic"> [[${leave.approvedByName != null ? leave.approvedByName : 'System'}]] </span>
                     </td>
                 </tr>
             </tbody>
